@@ -58,3 +58,16 @@ venv/
 
 # ===== Office temp files =====
 ~$*
+
+# ===== UI/UX 테스트 자동화 (민감정보·재생성 가능 산출물) =====
+03_테스트수행/config/.auth/
+03_테스트수행/captures/
+03_테스트수행/baseline/
+03_테스트수행/test-results/
+03_테스트수행/selftest/out/
+03_테스트수행/selftest/test-results/
+03_테스트수행/selftest/baseline/
+04_테스트결과/03_증적/html-report/
+04_테스트결과/03_증적/defects/
+04_테스트결과/03_증적/results.json
+01_테스트계획/03_업무정의서/_탐색결과/

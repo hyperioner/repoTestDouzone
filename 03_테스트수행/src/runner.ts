@@ -1,0 +1,247 @@
+/**
+ * 실행 시나리오 단계 실행기
+ *  - action 단계: 실패 시 시나리오 중단 (이후 단계 의미 없음)
+ *  - check 단계 : 실패해도 계속 진행하고 결함으로 기록 (한 번에 여러 결함 수집) → 마지막에 일괄 실패 처리
+ *  - 모든 단계는 test.step 으로 기록되고, 표준항목(std) 결과는 annotation(type=std/defect)으로 남는다 → report.ts 가 결과서/결함내역서 생성
+ */
+import { expect, test, type Page, type Locator, type FrameLocator, type BrowserContext, type TestInfo } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+import { ENV, interpolate, ROOT } from './env.js';
+import { ACTIONS } from './scenario.js';
+import type { Scenario, Step } from './types.js';
+
+export interface Defect { std: string; step: number; action: string; desc: string; message: string; screenshot?: string }
+
+export class ScenarioRunner {
+  private pages: Page[] = [];
+  private consoleErrors: string[] = [];
+  private failedResponses: string[] = [];
+  private markTime = Date.now();
+  defects: Defect[] = [];
+
+  constructor(private context: BrowserContext, page: Page, private sc: Scenario, private info: TestInfo) {
+    this.watch(page);
+    this.pages.push(page);
+  }
+
+  private get page() { return this.pages[this.pages.length - 1]; }
+
+  private watch(p: Page) {
+    p.on('console', (m) => { if (m.type() === 'error') this.consoleErrors.push(m.text().slice(0, 300)); });
+    p.on('pageerror', (e) => this.consoleErrors.push(`pageerror: ${e.message.slice(0, 300)}`));
+    p.on('response', (r) => { if (r.status() >= 400) this.failedResponses.push(`${r.status()} ${r.url().slice(0, 200)}`); });
+  }
+
+  /** frame 지정: step.frame > SEL_EA_FRAME(기본). frame: none 이면 최상위 문서 */
+  private root(st: Step): Page | FrameLocator {
+    const fr = st.frame ?? (ENV.sel.eaFrame || undefined);
+    if (!fr || fr === 'none') return this.page;
+    return fr.split('>>>').reduce<Page | FrameLocator>((acc, sel) => acc.frameLocator(sel.trim()), this.page);
+  }
+
+  private async loc2(st: Step): Promise<Locator> {
+    // clickText: 정확히 일치하는 텍스트 우선, 없으면 부분 일치 (메뉴 옆 건수 배지 대응)
+    const t = interpolate(String(st.target));
+    const r = this.root(st);
+    const exact = r.getByText(t, { exact: true });
+    return (await exact.count()) > 0 ? exact.first() : r.getByText(t).first();
+  }
+
+  private loc(st: Step): Locator {
+    return this.root(st).locator(interpolate(String(st.target))).first();
+  }
+
+  private label(st: Step, i: number) {
+    return `${String(i + 1).padStart(2, '0')}. ${st.std ? `[${st.std}] ` : ''}${st.action}${st.target ? ` ${st.target}` : ''}${st.desc ? ` — ${st.desc}` : ''}`;
+  }
+
+  async run() {
+    for (const [i, st] of this.sc.steps.entries()) {
+      const def = ACTIONS[st.action];
+      await test.step(this.label(st, i), async () => {
+        try {
+          await this.exec(st);
+          if (st.std) this.info.annotations.push({ type: 'std', description: `${st.std}|PASS|${i + 1}` });
+        } catch (e) {
+          const message = (e as Error).message.replace(/\u001b\[\d+m/g, '').split('\n').slice(0, 6).join(' ').slice(0, 500);
+          if (st.optional) { this.info.annotations.push({ type: 'info', description: `선택 단계 실패(무시): ${i + 1} ${message}` }); return; }
+          const shotName = `defect-step${i + 1}.png`;
+          const shotPath = this.info.outputPath(shotName);
+          await this.page.screenshot({ path: shotPath, fullPage: true }).catch(() => {});
+          await this.info.attach(shotName, { path: shotPath, contentType: 'image/png' }).catch(() => {});
+          const d: Defect = { std: st.std ?? '-', step: i + 1, action: st.action, desc: st.desc ?? '', message, screenshot: shotPath };
+          this.info.annotations.push({ type: 'std', description: `${d.std}|FAIL|${i + 1}` });
+          this.info.annotations.push({ type: 'defect', description: JSON.stringify(d) });
+          this.defects.push(d);
+          if (def?.kind === 'action') throw e; // 동작 실패는 중단
+        }
+      });
+    }
+    while (this.pages.length > 1) await this.pages.pop()!.close().catch(() => {});
+    expect(this.defects.map((d) => `[${d.std}] step ${d.step} ${d.action}: ${d.message.slice(0, 120)}`), `결함 ${this.defects.length}건`).toEqual([]);
+  }
+
+  private async exec(st: Step) {
+    const timeout = st.timeout ?? 15_000;
+    const v = st.value !== undefined ? interpolate(String(st.value)) : '';
+    switch (st.action) {
+      case 'goto':
+        this.markTime = Date.now();
+        await this.page.goto(interpolate(String(st.target)), { waitUntil: 'domcontentloaded', timeout: 30_000 });
+        await this.page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
+        if (/\/login|signin/i.test(this.page.url()) && !/login/i.test(String(st.target))) throw new Error(`세션 만료로 로그인 화면으로 이동: ${this.page.url()} (npm run auth 재실행)`);
+        return;
+      case 'goBack': this.markTime = Date.now(); await this.page.goBack(); return;
+      case 'click': this.markTime = Date.now(); await this.loc(st).click({ timeout }); return;
+      case 'clickText': {
+        await this.root(st).getByText(interpolate(String(st.target))).first().waitFor({ timeout });
+        this.markTime = Date.now(); await (await this.loc2(st)).click({ timeout }); return;
+      }
+      case 'dblclick': this.markTime = Date.now(); await this.loc(st).dblclick({ timeout }); return;
+      case 'fill': await this.loc(st).fill(v, { timeout }); return;
+      case 'press': st.target ? await this.loc(st).press(v, { timeout }) : await this.page.keyboard.press(v); return;
+      case 'select': await this.loc(st).selectOption(v, { timeout }); return;
+      case 'check': await this.loc(st).check({ timeout }); return;
+      case 'hover': await this.loc(st).hover({ timeout }); return;
+      case 'upload': await this.loc(st).setInputFiles(path.resolve(ROOT, v)); return;
+      case 'wait': await this.page.waitForTimeout(Number(v)); return;
+      case 'waitFor': await this.loc(st).waitFor({ state: 'visible', timeout }); return;
+      case 'setViewport': {
+        const [w, h] = v.split(/[x×,]/).map(Number);
+        await this.page.setViewportSize({ width: w, height: h }); return;
+      }
+      case 'popup': {
+        this.markTime = Date.now();
+        const [p] = await Promise.all([this.context.waitForEvent('page', { timeout }), this.loc(st).click({ timeout })]);
+        this.watch(p); await p.waitForLoadState('domcontentloaded'); this.pages.push(p); return;
+      }
+      case 'closePopup': if (this.pages.length > 1) await this.pages.pop()!.close(); return;
+      case 'screenshot': {
+        const p = this.info.outputPath(`${st.name}.png`);
+        await this.page.screenshot({ path: p, fullPage: true });
+        await this.info.attach(String(st.name), { path: p, contentType: 'image/png' }); return;
+      }
+      // ===== checks =====
+      case 'expectVisible': await expect(this.loc(st)).toBeVisible({ timeout }); return;
+      case 'expectHidden': await expect(this.loc(st)).toBeHidden({ timeout }); return;
+      case 'expectText': await expect(this.loc(st)).toContainText(v, { timeout }); return;
+      case 'expectValue': await expect(this.loc(st)).toHaveValue(v, { timeout }); return;
+      case 'expectTitle': await expect(this.page).toHaveTitle(new RegExp(v), { timeout }); return;
+      case 'expectUrl': await expect(this.page).toHaveURL(new RegExp(v), { timeout }); return;
+      case 'expectCount': {
+        const m = v.match(/^(>=|<=|>|<)?\s*(\d+)$/);
+        if (!m) throw new Error(`expectCount value 형식 오류: ${v}`);
+        const n = await this.root(st).locator(interpolate(String(st.target))).count();
+        const [op, num] = [m[1] ?? '=', Number(m[2])];
+        const ok = { '=': n === num, '>=': n >= num, '<=': n <= num, '>': n > num, '<': n < num }[op];
+        if (!ok) throw new Error(`요소 수 ${n} 가 기대값 ${op}${num} 과 다름`);
+        return;
+      }
+      case 'expectDialog': {
+        // alert 가 열려 있는 동안 click 이 끝나지 않으므로: 대화상자 처리 후 click 완료를 기다린다
+        const dlgP = this.page.waitForEvent('dialog', { timeout });
+        const clickP = this.loc(st).click({ timeout });
+        const dlg = await dlgP;
+        const msg = dlg.message();
+        v === 'accept' ? await dlg.accept() : await dlg.dismiss();
+        await clickP;
+        if (st.text && !msg.includes(String(st.text))) throw new Error(`대화상자 메시지 "${msg}" 에 "${st.text}" 없음`);
+        this.info.annotations.push({ type: 'info', description: `dialog: ${msg}` });
+        return;
+      }
+      case 'visual': {
+        const mask = ((st.mask as string[] | undefined) ?? []).map((m) => this.page.locator(m));
+        const target = st.target ? this.loc(st) : this.page;
+        const file = `${st.name}.png`;
+        const snap = (this.info.snapshotPath as (n: string, o?: object) => string)(file, { kind: 'screenshot' });
+        if (!fs.existsSync(snap)) {
+          // 기준 이미지가 없으면 생성만 하고 통과 처리 (다음 실행부터 비교)
+          fs.mkdirSync(path.dirname(snap), { recursive: true });
+          const opt = { path: snap, mask, animations: 'disabled' as const };
+          st.target ? await this.loc(st).screenshot(opt) : await this.page.screenshot({ ...opt, fullPage: true });
+          this.info.annotations.push({ type: 'info', description: `시각 회귀 기준 이미지 신규 생성: ${file}` });
+          return;
+        }
+        await expect(target).toHaveScreenshot(file, { maxDiffPixelRatio: ENV.visualMaxDiff, mask, animations: 'disabled', fullPage: !st.target } as never);
+        return;
+      }
+      case 'a11y': {
+        let b = new AxeBuilder({ page: this.page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']);
+        if (st.target) b = b.include(String(st.target));
+        if (st.disable) b = b.disableRules(st.disable as string[]);
+        const r = await b.analyze();
+        await this.info.attach(`axe-${st.name ?? 'page'}.json`, { body: JSON.stringify(r.violations, null, 2), contentType: 'application/json' });
+        const minors = r.violations.filter((x) => x.impact === 'moderate' || x.impact === 'minor');
+        if (minors.length) this.info.annotations.push({ type: 'a11y-minor', description: minors.map((x) => `${x.id}(${x.impact},${x.nodes.length})`).join(', ') });
+        const bad = r.violations.filter((x) => x.impact === 'critical' || x.impact === 'serious');
+        if (bad.length) throw new Error(`접근성 위반(critical/serious) ${bad.length}건: ${bad.map((x) => `${x.id}(${x.impact},${x.nodes.length}): ${x.help}`).join('; ')}`);
+        return;
+      }
+      case 'perf': {
+        const budget = Number(st.budget ?? ENV.perfBudgetMs);
+        await this.loc(st).waitFor({ state: 'visible', timeout: Math.max(budget * 3, 10_000) });
+        const ms = Date.now() - this.markTime;
+        this.info.annotations.push({ type: 'perf', description: `${st.desc ?? st.target}|${ms}ms|budget ${budget}ms` });
+        if (ms > budget) throw new Error(`로딩 ${ms}ms > 허용 ${budget}ms`);
+        return;
+      }
+      case 'noConsoleErrors': {
+        const ignore = (st.ignore as string[] | undefined) ?? [];
+        const errs = this.consoleErrors.filter((x) => !ignore.some((g) => x.includes(g)));
+        this.consoleErrors = [];
+        if (errs.length) throw new Error(`콘솔 오류 ${errs.length}건: ${errs.slice(0, 5).join(' | ')}`);
+        return;
+      }
+      case 'noFailedResponses': {
+        const errs = this.failedResponses; this.failedResponses = [];
+        if (errs.length) throw new Error(`HTTP 4xx/5xx ${errs.length}건: ${errs.slice(0, 5).join(' | ')}`);
+        return;
+      }
+      case 'noOverflow': {
+        const sel = st.target ? String(st.target) : 'button, button *, [role=button], [class*="btn" i], label, th, a';
+        const loc = this.root(st).locator(sel);
+        const cut = await loc.evaluateAll((els) => els.filter((el) => {
+          const h = el as HTMLElement; const s = getComputedStyle(h);
+          return h.offsetWidth > 0 && h.scrollWidth > h.clientWidth + 1 && (s.overflow === 'hidden' || s.textOverflow === 'ellipsis');
+        }).map((el) => (el as HTMLElement).innerText.trim().slice(0, 30)));
+        if (cut.length) throw new Error(`텍스트 잘림 ${cut.length}건: ${cut.slice(0, 10).join(', ')}`);
+        return;
+      }
+      case 'noHScroll': {
+        const has = await this.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+        if (has) throw new Error('가로 스크롤 발생');
+        return;
+      }
+      case 'keyboardTab': {
+        const n = Number(v); const chain: string[] = []; let invisible = 0; const obscured: string[] = [];
+        for (let k = 0; k < n; k++) {
+          await this.page.keyboard.press('Tab');
+          const f = await this.page.evaluate(() => {
+            const el = document.activeElement as HTMLElement | null;
+            if (!el || el === document.body) return null;
+            const s = getComputedStyle(el);
+            const visible = s.outlineStyle !== 'none' && s.outlineWidth !== '0px' || s.boxShadow !== 'none';
+            // UX-A-18: 초점 요소 중심점의 최상위 요소가 자신(또는 자손)이 아니면 다른 레이어에 가려진 것
+            const r = el.getBoundingClientRect();
+            const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            const inView = r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+            const hidden = inView && !!top && top !== el && !el.contains(top);
+            return { name: (el.innerText || el.getAttribute('aria-label') || el.getAttribute('name') || el.tagName).trim().slice(0, 30), visible, hidden };
+          });
+          if (f) { chain.push(f.name); if (!f.visible) invisible++; if (f.hidden) obscured.push(f.name); }
+        }
+        this.info.annotations.push({ type: 'focus-chain', description: chain.join(' → ') });
+        const must = (st.reach as string[] | undefined) ?? [];
+        const miss = must.filter((m) => !chain.some((c) => c.includes(m)));
+        if (miss.length) throw new Error(`Tab 키로 도달 불가: ${miss.join(', ')} (순회: ${chain.join(' → ')})`);
+        if (st.requireFocusVisible && invisible) throw new Error(`초점 표시 없는 요소 ${invisible}건 (순회: ${chain.join(' → ')})`);
+        if (obscured.length) this.info.annotations.push({ type: 'focus-obscured', description: obscured.join(', ') });
+        if (st.requireNotObscured && obscured.length) throw new Error(`초점이 다른 요소에 가려짐 ${obscured.length}건: ${obscured.join(', ')}`);
+        return;
+      }
+      default: throw new Error(`알 수 없는 action: ${st.action}`);
+    }
+  }
+}

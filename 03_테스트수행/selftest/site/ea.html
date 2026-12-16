@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>전자결재 - 모의화면</title>
+<style>
+ body{font-family:sans-serif;margin:0;display:flex}
+ aside{width:200px;background:#f4f4f4;height:100vh;padding:10px}
+ aside a{display:block;padding:6px;color:#222;text-decoration:none}
+ aside a.on{font-weight:bold;background:#dde}
+ main{flex:1;padding:16px}
+ .btn{padding:4px 10px;margin:2px}
+ .lowc{color:#bbb;background:#fff}
+ .cut{display:inline-block;width:40px;overflow:hidden;white-space:nowrap}
+</style></head>
+<body>
+<aside class="lnb">
+ <a href="#" id="m-wait" class="on" onclick="show('wait')">결재대기 <span>3</span></a>
+ <a href="#" id="m-draft" onclick="show('draft')">기안작성</a>
+</aside>
+<main>
+ <section id="wait">
+  <h2>결재대기 문서</h2>
+  <input id="q" aria-label="검색어"><button class="btn" id="search" onclick="search()">조회</button>
+  <table id="grid"><thead><tr><th>문서번호</th><th>제목</th><th>기안자</th><th>상태</th></tr></thead>
+   <tbody>
+    <tr><td>EA-001</td><td><a href="doc.html" target="_blank" id="doc1">출장 신청</a></td><td>홍길동</td><td>대기</td></tr>
+    <tr><td>EA-002</td><td>구매 요청</td><td>김철수</td><td>대기</td></tr>
+    <tr><td>EA-003</td><td>휴가 신청</td><td>이영희</td><td>대기</td></tr>
+   </tbody></table>
+  <img src="x.png" width="10" height="10"><!-- 결함: alt 없음 -->
+  <span class="lowc">명도대비 낮은 안내문</span><!-- 결함: 대비 -->
+ </section>
+ <section id="draft" hidden>
+  <h2>기안작성</h2>
+  <label for="title">제목</label><input id="title" required>
+  <button class="btn" id="save" onclick="save()">임시저장</button>
+  <span class="cut">아주긴버튼라벨텍스트</span><!-- 결함: 잘림 -->
+ </section>
+</main>
+<script>
+ function show(id){document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==id);
+  document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.id==='m-'+id));}
+ function search(){const q=document.getElementById('q').value;
+  document.querySelectorAll('#grid tbody tr').forEach(r=>r.hidden=!r.innerText.includes(q));}
+ function save(){if(!document.getElementById('title').value){alert('제목을 입력하세요.');return;} alert('저장되었습니다.');}
+ console.error('모의 콘솔 오류'); // 결함: 콘솔 오류
+</script>
+</body></html>
