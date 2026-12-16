@@ -12,7 +12,7 @@ import { ENV, interpolate, ROOT } from './env.js';
 import { ACTIONS } from './scenario.js';
 import type { Scenario, Step } from './types.js';
 
-export interface Defect { std: string; step: number; action: string; desc: string; message: string; screenshot?: string }
+export interface Defect { std: string; step: number; action: string; desc: string; message: string; screenshot?: string; url?: string }
 
 export class ScenarioRunner {
   private pages: Page[] = [];
@@ -61,17 +61,23 @@ export class ScenarioRunner {
     for (const [i, st] of this.sc.steps.entries()) {
       const def = ACTIONS[st.action];
       await test.step(this.label(st, i), async () => {
+        const t0 = Date.now();
+        // 단계 결과 기록: step|번호|결과|소요ms|메시지 → 결과서의 '단계별 상세'·결함 서술에 사용
+        const mark = (res: string, msg = '') => this.info.annotations.push({ type: 'step', description: `${i + 1}|${res}|${Date.now() - t0}|${msg}` });
+        if (def?.kind === 'manual') { mark('MANUAL'); return; }
         try {
           await this.exec(st);
+          mark('PASS');
           if (st.std) this.info.annotations.push({ type: 'std', description: `${st.std}|PASS|${i + 1}` });
         } catch (e) {
           const message = (e as Error).message.replace(/\u001b\[\d+m/g, '').split('\n').slice(0, 6).join(' ').slice(0, 500);
-          if (st.optional) { this.info.annotations.push({ type: 'info', description: `선택 단계 실패(무시): ${i + 1} ${message}` }); return; }
+          if (st.optional) { mark('OPTIONAL_FAIL', message.slice(0, 200)); this.info.annotations.push({ type: 'info', description: `선택 단계 실패(무시): ${i + 1} ${message}` }); return; }
+          mark('FAIL', message.slice(0, 300));
           const shotName = `defect-step${i + 1}.png`;
           const shotPath = this.info.outputPath(shotName);
           await this.page.screenshot({ path: shotPath, fullPage: true }).catch(() => {});
           await this.info.attach(shotName, { path: shotPath, contentType: 'image/png' }).catch(() => {});
-          const d: Defect = { std: st.std ?? '-', step: i + 1, action: st.action, desc: st.desc ?? '', message, screenshot: shotPath };
+          const d: Defect = { std: st.std ?? '-', step: i + 1, action: st.action, desc: st.desc ?? '', message, screenshot: shotPath, url: this.page.url() };
           this.info.annotations.push({ type: 'std', description: `${d.std}|FAIL|${i + 1}` });
           this.info.annotations.push({ type: 'defect', description: JSON.stringify(d) });
           this.defects.push(d);
@@ -241,6 +247,7 @@ export class ScenarioRunner {
         if (st.requireNotObscured && obscured.length) throw new Error(`초점이 다른 요소에 가려짐 ${obscured.length}건: ${obscured.join(', ')}`);
         return;
       }
+      case 'manual': return;
       default: throw new Error(`알 수 없는 action: ${st.action}`);
     }
   }

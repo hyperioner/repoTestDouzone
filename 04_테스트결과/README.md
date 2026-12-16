@@ -1,7 +1,13 @@
-# 테스트 결과
+# 04_테스트결과
 
-| 폴더 | 내용 | 생성 |
-|---|---|---|
-| 01_결과서 | 테스트결과서_YYYYMMDD_HHmm.md, 휴리스틱 평가표 | `npm run report`, 평가자 |
-| 02_결함내역 | 결함내역서_YYYYMMDD_HHmm.md | `npm run report` (양식: T04) |
-| 03_증적 | html-report, results.json, defects/ 캡처 (git 제외) | `npm test`, `npm run report` |
+`npm run round` 가 회차마다 자동으로 채웁니다.
+
+| 폴더 | 내용 |
+|---|---|
+| `회차별/<Rxxx_YYYYMMDD_HHmm>/` | `테스트결과서.md`(T08) · `성공분석보고서.md`(T06) · `결함내역서.md` · `증적/`(results.json, selection.json, html-report) |
+| `케이스별/<TS-EA-NNN_케이스명>/` | `<회차>_결함보고서.md`(T04) 또는 `<회차>_성공분석.md`(T06) · `이력.md`(회차별 결과 누적) · `증적/`(결함 캡처) |
+| `_단독실행/` | `npm test` 직접 실행 결과 (git 제외) |
+
+- **개발자에게 전달할 문서**: 케이스별 결함보고서 — 사용자가 시작부터 결함 단계까지 한 일, 기대/실제 결과, 재현 절차, 조치 요청이 들어 있습니다.
+- 수동 평가(휴리스틱 TS-EA-701/702) 결과는 해당 케이스 폴더에 T05 평가표로 저장합니다.
+- 캡처 이미지(*.png)는 기본으로 git 에 올리지 않습니다 (루트 .gitignore).

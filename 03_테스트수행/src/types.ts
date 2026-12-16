@@ -37,6 +37,10 @@ export interface Step {
   desc?: string;
   timeout?: number;
   optional?: boolean;
+  /** 사람이 읽는 입력 데이터 설명 (없으면 value 사용) */
+  input?: string;
+  /** 사람이 읽는 기대 결과(출력). 없으면 action 으로 자동 서술 */
+  expect?: string;
   [k: string]: unknown;
 }
 
@@ -51,6 +55,18 @@ export interface Scenario {
     std_items?: string[];
     data_change?: boolean;
     viewport?: { width: number; height: number };
+    /** 영역 폴더명 (A_전자결재홈 …) */
+    area?: string;
+    /** 수행방식: 자동 | 반자동 | 수동 (수동은 실행기가 건너뜀) */
+    type?: '자동' | '반자동' | '수동';
+    /** draft = 셀렉터 미확정(실행 제외), ready = 실행 가능 */
+    status?: 'draft' | 'ready';
+    /** 시나리오 버전. 단계·판정이 바뀌면 올리고 변경이력에 기록 */
+    version?: string | number;
+    /** 사용자 역할 (기안자/결재자 …) */
+    actor?: string;
+    /** 실행 브라우저: 기본 chromium, msedge 지정 시 Edge 로 실행 (UX-C-01) */
+    browser?: 'chromium' | 'msedge';
   };
   steps: Step[];
 }

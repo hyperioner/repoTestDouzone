@@ -15,9 +15,17 @@ export const PATHS = {
   captures: process.env.ARTIFACT_ROOT ? path.join(PROJECT_ROOT, 'captures') : path.join(ROOT, 'captures'),
   inventory: path.join(PROJECT_ROOT, '01_테스트계획', '03_업무정의서', '_탐색결과'),
   bizDefs: path.join(PROJECT_ROOT, '01_테스트계획', '03_업무정의서'),
-  bizScenarios: path.join(PROJECT_ROOT, '02_테스트시나리오', '01_업무시나리오'),
-  execScenarios: path.join(PROJECT_ROOT, '02_테스트시나리오', '02_실행시나리오'),
+  /** 테스트 시나리오 루트 (영역 폴더 A_~H_, S_화면스모크) */
+  scenarios: process.env.SCENARIO_DIR ? path.resolve(process.env.SCENARIO_DIR) : path.join(PROJECT_ROOT, '02_테스트시나리오'),
+  /** 탐색기가 만드는 화면별 스모크 시나리오 폴더 */
+  smokeScenarios: path.join(PROJECT_ROOT, '02_테스트시나리오', 'S_화면스모크'),
+  /** 전체 테스트 목록(00_전체테스트목록.md) 위치 — 셀프테스트는 산출물 폴더에 쓴다 */
+  catalogDir: process.env.ARTIFACT_ROOT ? path.join(PROJECT_ROOT, '02_테스트시나리오') : (process.env.SCENARIO_DIR ? path.resolve(process.env.SCENARIO_DIR) : path.join(PROJECT_ROOT, '02_테스트시나리오')),
+  /** 수행이력: 회차별 수행기록 + 상태(_state.json) */
+  runHistory: path.join(PROJECT_ROOT, '03_테스트수행', '수행이력'),
   results: path.join(PROJECT_ROOT, '04_테스트결과'),
+  roundResults: path.join(PROJECT_ROOT, '04_테스트결과', '회차별'),
+  caseResults: path.join(PROJECT_ROOT, '04_테스트결과', '케이스별'),
 };
 
 const e = process.env;

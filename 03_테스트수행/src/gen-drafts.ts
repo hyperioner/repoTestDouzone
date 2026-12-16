@@ -1,14 +1,14 @@
 /**
  * 탐색 결과(인벤토리) → 산출물 초안 생성
  *  1) 업무정의서 초안      : 01_테스트계획/03_업무정의서/SCR-EA-NNN_메뉴.md
- *  2) 업무 테스트시나리오   : 02_테스트시나리오/01_업무시나리오/SCR-EA-NNN_메뉴.md (사람이 읽는 표준 템플릿)
- *  3) 실행 시나리오(스모크) : 02_테스트시나리오/02_실행시나리오/TS-EA-NNN_메뉴.md (에이전트/실행기용)
+ *  2) 화면 스모크 시나리오  : 02_테스트시나리오/S_화면스모크/TS-EA-8NN_메뉴.md (통합 시나리오 양식 T02)
  * AUTO 표식이 있는 파일만 덮어쓴다. 사람이/에이전트가 다듬은 파일(표식 제거)은 보존한다.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { PATHS, ensureDir } from './env.js';
+import { ENV, PATHS, ensureDir } from './env.js';
 import type { ScreenInventory, FrameInventory } from './types.js';
+import { syncScenarioDoc } from './scenario.js';
 
 const AUTO = '<!-- AUTO-GENERATED: 이 줄을 지우면 재탐색 시 덮어쓰지 않습니다 -->';
 
@@ -94,53 +94,24 @@ ${(f?.grids ?? []).map((g, i) => `- 그리드${i + 1} (행 ${g.rows}): ${g.heade
 `;
 }
 
-function bizScenario(inv: ScreenInventory, f?: FrameInventory): string {
-  const rows: string[] = [];
-  let n = 1;
-  const add = (std: string, title: string, pre: string, steps: string, exp: string, auto: string) =>
-    rows.push(`| ${inv.id.replace('SCR', 'TC')}-${String(n++).padStart(2, '0')} | ${std} | ${title} | ${pre} | ${steps} | ${exp} | ${auto} |`);
-  const nav = inv.id.endsWith('000') ? '전자결재 진입' : `전자결재 > ${inv.menu} 클릭`;
-  add('UX-N-01, UX-L-01', '화면 진입', '로그인 세션', nav, '화면 주요 영역 표시', '자동');
-  add('UX-P-01', '로딩 시간', '-', nav, '주요 요소 3초 이내 표시', '자동');
-  add('UX-P-04, UX-N-04', '오류 없음', '-', '화면 진입', '콘솔 오류·HTTP 4xx/5xx 없음', '자동');
-  add('UX-A-15', '접근성 자동 점검', '-', 'axe 점검', 'critical/serious 0건', '자동');
-  add('UX-L-03, UX-C-02', '잘림·가로 스크롤', '-', '화면 확인', '텍스트 잘림·가로 스크롤 없음', '자동');
-  add('UX-L-02', '시각 회귀', '기준 이미지', '화면 캡처 비교', '차이 ≤ 1%', '자동');
-  add('UX-A-05, UX-A-06', '키보드 접근', '-', 'Tab 20회', '주요 버튼 도달, 초점 표시', '반자동');
-  if (f?.grids.length) {
-    add('UX-E-01', '목록 표시', '문서 1건 이상', '목록 확인', `컬럼(${f.grids[0].headers.slice(0, 5).join('/')}) 표시`, '자동');
-    add('UX-E-02', '검색·정렬·페이징', '-', '검색어 입력 후 조회, 컬럼 정렬, 다음 페이지', '조건에 맞는 결과', '자동(셀렉터 보완 필요)');
-    add('UX-E-07', '문서 열람', '문서 1건 이상', '목록 첫 행 클릭', '문서 팝업/상세 표시, 이력 표시', '자동(셀렉터 보완 필요)');
-  }
-  if (f?.inputs.some((x) => x.required)) add('UX-F-01', '필수값 검증', '-', '필수값 비우고 저장', '안내 메시지', '자동(데이터변경 주의)');
-  add('UX-H-01~10', '휴리스틱 평가', '-', 'Nielsen 10원칙 점검', '위반사항·심각도 기록', '수동');
-  return `${AUTO}
-# 업무 테스트시나리오 — ${inv.id} ${inv.menu}
+/** 화면 스모크 시나리오 ID: TS-EA-8NN (SCR-EA-0NN 화면 번호 사용) */
+const smokeId = (inv: ScreenInventory) => `TS-EA-8${inv.id.slice(-2)}`;
 
-| 항목 | 내용 |
-|---|---|
-| 화면ID | ${inv.id} |
-| 업무정의서 | [${inv.id}](../../01_테스트계획/03_업무정의서/${inv.id}_${safe(inv.menu)}.md) |
-| 실행 시나리오 | [TS-EA-${inv.id.slice(-3)}](../02_실행시나리오/TS-EA-${inv.id.slice(-3)}_${safe(inv.menu)}.md) |
-
-| 케이스ID | 표준항목 | 테스트명 | 사전조건 | 수행절차 | 기대결과 | 수행방식 |
-|---|---|---|---|---|---|---|
-${rows.join('\n')}
-`;
-}
-
-function execScenario(inv: ScreenInventory, f?: FrameInventory): string {
+function smokeScenario(inv: ScreenInventory, f?: FrameInventory): string {
   const isHome = inv.id.endsWith('000');
   const frameSel = f && f.frameName && f.frameUrl !== inv.url ? `iframe[name="${f.frameName}"]` : '';
   const frameLine = frameSel ? `\n    frame: '${frameSel}'` : '';
   const ready = f?.grids.length ? 'table, [role=grid]' : 'body';
+  // YAML 단일따옴표 문자열 (내부 ' 는 '' 로 이스케이프)
+  const yq = (v: string) => `'${v.replace(/'/g, "''")}'`;
+  const menu = inv.menu.replace(/'/g, "''");
   const steps: string[] = [
-    `  - action: goto\n    target: '\${EA_URL}'\n    std: UX-N-01\n    desc: 전자결재 진입`,
+    `  - action: goto\n    target: '\${EA_URL}'\n    std: UX-N-01\n    desc: 로그인된 상태로 전자결재 화면에 접속한다`,
   ];
-  if (!isHome) steps.push(`  - action: clickText\n    target: '${inv.menu.replace(/'/g, "''")}'\n    frame: none\n    std: UX-N-01\n    desc: 메뉴 클릭`);
+  if (!isHome) steps.push(`  - action: clickText\n    target: '${menu}'\n    frame: none\n    std: UX-N-01\n    desc: ${yq(`메뉴에서 '${inv.menu}' 를 클릭한다`)}\n    expect: ${yq(`'${inv.menu}' 화면으로 이동한다`)}`);
   steps.push(
-    `  - action: perf\n    target: '${ready}'${frameLine}\n    std: UX-P-01\n    desc: 주요 영역 로딩`,
-    `  - action: expectVisible\n    target: '${ready}'${frameLine}\n    std: UX-L-01`,
+    `  - action: perf\n    target: '${ready}'${frameLine}\n    std: UX-P-01\n    desc: 화면이 표시될 때까지 기다린다`,
+    `  - action: expectVisible\n    target: '${ready}'${frameLine}\n    std: UX-L-01\n    desc: 화면 본문을 확인한다\n    expect: ${yq(`화면 본문(${f?.grids.length ? '목록' : '내용'})이 표시된다`)}`,
     `  - action: screenshot\n    name: ${inv.id}_${safe(inv.menu)}`,
     `  - action: noConsoleErrors\n    std: UX-P-04`,
     `  - action: noFailedResponses\n    std: UX-N-04`,
@@ -149,25 +120,64 @@ function execScenario(inv: ScreenInventory, f?: FrameInventory): string {
     `  - action: noHScroll\n    std: UX-C-02`,
     `  - action: visual\n    name: ${inv.id}\n    std: UX-L-02\n    mask: []   # 날짜·사용자명·건수 등 변동 영역 셀렉터 추가`,
   );
+  const d = new Date().toISOString().slice(0, 10);
   return `---
-id: TS-EA-${inv.id.slice(-3)}
+id: ${smokeId(inv)}
 title: ${inv.menu} 화면 스모크
+area: S_화면스모크
 screen: ${inv.id}
+actor: 사용자
 priority: ${isHome || /대기|기안/.test(inv.menu) ? 'High' : 'Medium'}
+type: 자동
+status: ready
+version: 1.0
 tags: [smoke, ea]
 std_items: [UX-N-01, UX-P-01, UX-L-01, UX-P-04, UX-N-04, UX-A-15, UX-L-03, UX-C-02, UX-L-02]
 data_change: false
 ---
 ${AUTO}
-# TS-EA-${inv.id.slice(-3)} ${inv.menu} 화면 스모크
+# ${smokeId(inv)} ${inv.menu} 화면 스모크
 
-탐색기로 자동 생성한 스모크 시나리오입니다. 업무 기능 검증 단계(검색·문서 열람·필수값 등)는 업무 시나리오를 참고해 추가합니다.
+## 1. 개요
+| 항목 | 내용 |
+|---|---|
+| 목적 | '${inv.menu}' 화면이 정상 표시되고 기본 UI/UX 기준(로딩·오류·접근성·잘림·시각 일관성)을 충족하는지 확인 |
+| 사용자 | 전자결재 사용자 (테스트 계정) |
+| 시작 | 로그인 후 전자결재 화면 |
+| 종료 | 화면 점검 완료 (데이터 변경 없음) |
+| 업무정의서 | [${inv.id}](../../01_테스트계획/03_업무정의서/${inv.id}_${safe(inv.menu)}.md) |
 
-## 실행 단계
+## 2. 사전조건
+- \`npm run auth\` 로 로그인 세션이 저장되어 있다.
+
+## 3. 테스트 데이터
+| 구분 | 항목 | 값 | 비고 |
+|---|---|---|---|
+| 입력 | 없음 | - | 조회만 수행 |
+| 출력 | 화면 본문 | ${f?.grids.length ? `목록 컬럼: ${f.grids[0].headers.slice(0, 6).join(' / ')}` : '화면 내용'} | 탐색 시 관찰값 |
+
+## 4. 수행 절차
+<!-- AUTO:STEPS -->
+<!-- /AUTO:STEPS -->
+
+## 5. 판정 기준
+- 모든 확인(🔍) 단계 충족 = **PASS**. 하나라도 어긋나면 **FAIL** → 결함보고서 생성.
+- 로딩 ${ENV.perfBudgetMs}ms 이내, 접근성 critical/serious 0건, 시각 차이 1% 이하.
+
+## 6. 흐름도
+<!-- AUTO:FLOW -->
+<!-- /AUTO:FLOW -->
+
+## 7. 실행 단계 (자동화)
 \`\`\`yaml
 steps:
 ${steps.join('\n')}
 \`\`\`
+
+## 8. 변경이력
+| 버전 | 일자 | 사유 | 내용 |
+|---|---|---|---|
+| 1.0 | ${d} | 신규 | 탐색기 자동 생성 |
 `;
 }
 
@@ -177,8 +187,11 @@ export function generateDrafts(list: ScreenInventory[]): number {
     const f = mainFrame(inv);
     const name = `${inv.id}_${safe(inv.menu)}.md`;
     if (writeIfAuto(path.join(PATHS.bizDefs, name), bizDef(inv, f))) n++;
-    if (writeIfAuto(path.join(PATHS.bizScenarios, name), bizScenario(inv, f))) n++;
-    if (writeIfAuto(path.join(PATHS.execScenarios, `TS-EA-${inv.id.slice(-3)}_${safe(inv.menu)}.md`), execScenario(inv, f))) n++;
+    const sf = path.join(PATHS.smokeScenarios, `${smokeId(inv)}_${safe(inv.menu)}.md`);
+    if (writeIfAuto(sf, smokeScenario(inv, f))) {
+      n++;
+      try { syncScenarioDoc(sf); } catch (e) { console.warn(`  [경고] ${path.basename(sf)} 문서 동기화 실패: ${(e as Error).message.split('\n')[0]}`); }
+    }
   }
   return n;
 }

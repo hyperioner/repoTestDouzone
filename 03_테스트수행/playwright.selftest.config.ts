@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 process.env.EA_URL ||= pathToFileURL(path.resolve('selftest/site/ea.html')).href;
+process.env.DOC_URL ||= pathToFileURL(path.resolve('selftest/site/doc.html')).href;
 process.env.FOCUS_URL ||= pathToFileURL(path.resolve('selftest/site/focus.html')).href;
 process.env.SCENARIO_DIR ||= path.resolve('selftest/scenarios');
 process.env.SEL_EA_FRAME = '';
@@ -14,6 +15,6 @@ export default defineConfig({
   workers: 1,
   outputDir: './selftest/test-results',
   snapshotPathTemplate: './selftest/baseline/{arg}{ext}',
-  reporter: [['list'], ['json', { outputFile: 'selftest/out/results.json' }]],
+  reporter: [['list'], ['json', { outputFile: process.env.PW_JSON_OUT || 'selftest/out/results.json' }]],
   use: { headless: true, viewport: { width: 1280, height: 800 }, locale: 'ko-KR' },
 });

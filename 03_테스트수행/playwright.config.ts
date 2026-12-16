@@ -4,7 +4,8 @@ import path from 'node:path';
 import { ENV, PATHS } from './src/env.js';
 
 const hasAuth = fs.existsSync(PATHS.authState);
-const evidence = path.join(PATHS.results, '03_증적');
+// 회차 실행(npm run round)은 PW_JSON_OUT/PW_HTML_OUT 으로 회차 폴더에 저장. 단독 실행은 04_테스트결과/_단독실행
+const evidence = path.join(PATHS.results, '_단독실행');
 
 export default defineConfig({
   testDir: './tests',
@@ -18,8 +19,8 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/../baseline/{projectName}/{arg}{ext}',
   reporter: [
     ['list'],
-    ['html', { outputFolder: path.join(evidence, 'html-report'), open: 'never' }],
-    ['json', { outputFile: path.join(evidence, 'results.json') }],
+    ['html', { outputFolder: process.env.PW_HTML_OUT || path.join(evidence, 'html-report'), open: 'never' }],
+    ['json', { outputFile: process.env.PW_JSON_OUT || path.join(evidence, 'results.json') }],
   ],
   use: {
     baseURL: ENV.baseUrl || undefined,

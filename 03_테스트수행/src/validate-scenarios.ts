@@ -3,7 +3,7 @@ import path from 'node:path';
 import { PATHS } from './env.js';
 import { listScenarioFiles, parseScenario, validateScenario } from './scenario.js';
 
-const dir = process.argv[2] ? path.resolve(process.argv[2]) : (process.env.SCENARIO_DIR || PATHS.execScenarios);
+const dir = process.argv[2] ? path.resolve(process.argv[2]) : PATHS.scenarios;
 const files = listScenarioFiles(dir);
 const ids = new Map<string, string>();
 let bad = 0;

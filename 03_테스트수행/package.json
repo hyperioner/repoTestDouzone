@@ -8,12 +8,14 @@
     "auth": "tsx src/auth.ts",
     "auth:manual": "tsx src/auth.ts --manual",
     "explore": "tsx src/explore.ts",
+    "docs": "tsx src/docs-cli.ts",
     "validate": "tsx src/validate-scenarios.ts",
-    "test": "playwright test",
-    "test:smoke": "playwright test --grep @smoke",
-    "test:update-baseline": "playwright test --update-snapshots",
+    "round": "tsx src/round.ts",
     "report": "tsx src/report.ts",
-    "selftest": "playwright test --config=playwright.selftest.config.ts"
+    "test": "playwright test",
+    "test:update-baseline": "playwright test --update-snapshots",
+    "selftest": "tsx selftest/run-selftest.ts",
+    "typecheck": "tsc -p ."
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
