@@ -45,8 +45,9 @@ export class ScenarioRunner {
     // clickText: 정확히 일치하는 텍스트 우선, 없으면 부분 일치 (메뉴 옆 건수 배지 대응)
     const t = interpolate(String(st.target));
     const r = this.root(st);
-    const exact = r.getByText(t, { exact: true });
-    return (await exact.count()) > 0 ? exact.first() : r.getByText(t).first();
+    // 같은 텍스트가 숨김 요소(접힌 메뉴 사본 등)에 있으면 보이는 요소를 우선한다
+    const exact = r.getByText(t, { exact: true }).filter({ visible: true });
+    return (await exact.count()) > 0 ? exact.first() : r.getByText(t).filter({ visible: true }).first();
   }
 
   private loc(st: Step): Locator {
@@ -102,7 +103,7 @@ export class ScenarioRunner {
       case 'goBack': this.markTime = Date.now(); await this.page.goBack(); return;
       case 'click': this.markTime = Date.now(); await this.loc(st).click({ timeout }); return;
       case 'clickText': {
-        await this.root(st).getByText(interpolate(String(st.target))).first().waitFor({ timeout });
+        await this.root(st).getByText(interpolate(String(st.target))).filter({ visible: true }).first().waitFor({ timeout });
         this.markTime = Date.now(); await (await this.loc2(st)).click({ timeout }); return;
       }
       case 'dblclick': this.markTime = Date.now(); await this.loc(st).dblclick({ timeout }); return;

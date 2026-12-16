@@ -23,6 +23,7 @@ import {
   severity, prevPerf, readStdNames, caseDir, type RoundCtx, type DefectRow,
 } from './docs.js';
 import type { Scenario } from './types.js';
+import { writeOutputPackage } from './output.js';
 
 const argv = process.argv.slice(2);
 const flag = (k: string) => argv.includes(k);
@@ -82,7 +83,8 @@ export function finalizeRound(rc: RoundCtx, sel: Selection, list: Scenario[], js
   writeRunIndex(st);
   for (const r of results) writeCaseHistory(r.sc, st);
   writeCatalog(list, st);
-  return { results, defects };
+  const outDir = writeOutputPackage(rc, sel, results, defects, st);
+  return { results, defects, outDir };
 }
 
 function stamp(d: Date) { const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }
@@ -118,9 +120,10 @@ async function main() {
   });
   if (!fs.existsSync(jsonPath)) { console.error('실행 결과(results.json)가 없습니다. Playwright 실행 오류를 확인하세요.'); process.exit(1); }
 
-  const { results, defects } = finalizeRound(rc, sel, list, jsonPath, st, true, cmd);
+  const { results, defects, outDir } = finalizeRound(rc, sel, list, jsonPath, st, true, cmd);
   const pass = results.filter((r) => r.cr.status === 'PASS').length, fail = results.filter((r) => r.cr.status === 'FAIL').length;
   console.log(`\n[${rc.id}] 완료: 통과 ${pass} / 실패 ${fail} / 결함 ${defects.length}건`);
+  console.log(`  출력보고서: ${path.join(outDir, '테스트보고서.md')}`);
   console.log(`  결과서   : ${path.join(PATHS.roundResults, rc.folder, '테스트결과서.md')}`);
   console.log(`  수행기록 : ${path.join(PATHS.runHistory, rc.folder, '수행기록.md')}`);
   for (const r of results.filter((x) => x.cr.status === 'FAIL')) console.log(`  결함보고서: ${path.join(caseDir(r.sc), `${rc.id}_결함보고서.md`)}`);

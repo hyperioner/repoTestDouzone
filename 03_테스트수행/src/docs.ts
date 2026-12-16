@@ -453,9 +453,8 @@ ${[...st.rounds].reverse().map((r) => `| ${r.id} | ${fmt(r.at)} | ${r.mode} | ${
 }
 
 // ===================== 전체 테스트 목록 =====================
-const AREA_NAMES: Record<string, string> = {
-  A: '전자결재 홈', B: '결재함', C: '기안', D: '결재 문서', E: '문서함', F: '환경설정', G: '공통·호환', H: '휴리스틱 평가', S: '화면 스모크(탐색 생성)',
-};
+/** 영역 이름은 시나리오 area(예: C_상신보관함)의 '_' 뒤 이름을 쓴다. area 가 없을 때만 아래 기본값 */
+const AREA_NAMES: Record<string, string> = { S: '화면 스모크(탐색 생성)' };
 export function readStdNames(): Map<string, string> {
   const f = path.join(PROJECT_ROOT, '01_테스트계획', '02_표준테스트항목', 'UIUX_표준테스트항목.md');
   const m = new Map<string, string>();
@@ -468,6 +467,7 @@ export function writeCatalog(list: Scenario[], st: State) {
   ensureDir(root);
   const areaOf = (s: Scenario) => (s.meta.area ?? path.basename(path.dirname(s.file))).charAt(0);
   const areas = [...new Set(list.map(areaOf))].sort();
+  for (const s of list) { const a = s.meta.area ?? path.basename(path.dirname(s.file)); const m = a.match(/^[A-Z]_(.+)$/); if (m && !AREA_NAMES[a.charAt(0)]) AREA_NAMES[a.charAt(0)] = m[1].replace(/_/g, ' '); }
   const stdNames = readStdNames();
   const res = (id: string) => { const c = st.cases[id]; return c?.lastResult ? `${c.lastResult === 'PASS' ? '✅' : c.lastResult === 'FAIL' ? '❌' : '⏭'} ${c.lastRound}` : '미수행'; };
   const cnt = (f: (s: Scenario) => boolean) => list.filter(f).length;

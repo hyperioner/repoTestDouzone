@@ -11,7 +11,7 @@ import { chromium, type Frame, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENV, PATHS, ensureDir } from './env.js';
+import { ENV, PATHS, ensureDir, applySession } from './env.js';
 import { generateDrafts } from './gen-drafts.js';
 import type { ScreenInventory, FrameInventory } from './types.js';
 
@@ -138,6 +138,7 @@ async function main() {
   const context = await browser.newContext({ storageState: noAuth ? undefined : PATHS.authState, viewport: { width: 1920, height: 1080 }, locale: 'ko-KR' });
   // tsx(esbuild keepNames)가 주입하는 __name 헬퍼를 브라우저 쪽에 정의 (evaluate 직렬화 대비)
   await context.addInitScript('window.__name = window.__name || ((f) => f);');
+  if (!noAuth) await applySession(context);
   const page = await context.newPage();
   const signals = { console: [] as string[], failed: [] as string[] };
   page.on('console', (m) => { if (m.type() === 'error') signals.console.push(m.text().slice(0, 200)); });

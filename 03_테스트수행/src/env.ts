@@ -12,6 +12,8 @@ export const PROJECT_ROOT = process.env.ARTIFACT_ROOT ? path.resolve(process.env
 export const PATHS = {
   authState: path.join(ROOT, 'config', '.auth', 'state.json'),
   authMeta: path.join(ROOT, 'config', '.auth', 'meta.json'),
+  /** sessionStorage 백업 (origin 별). 토큰을 sessionStorage 에 두는 시스템(아마란스10 등)용 */
+  authSession: path.join(ROOT, 'config', '.auth', 'session.json'),
   captures: process.env.ARTIFACT_ROOT ? path.join(PROJECT_ROOT, 'captures') : path.join(ROOT, 'captures'),
   inventory: path.join(PROJECT_ROOT, '01_테스트계획', '03_업무정의서', '_탐색결과'),
   bizDefs: path.join(PROJECT_ROOT, '01_테스트계획', '03_업무정의서'),
@@ -26,6 +28,8 @@ export const PATHS = {
   results: path.join(PROJECT_ROOT, '04_테스트결과'),
   roundResults: path.join(PROJECT_ROOT, '04_테스트결과', '회차별'),
   caseResults: path.join(PROJECT_ROOT, '04_테스트결과', '케이스별'),
+  /** 출력물: 회차별 테스트보고서 + 케이스별 성공/결함 문서 (전달용) */
+  output: path.join(PROJECT_ROOT, '05_출력'),
 };
 
 const e = process.env;
@@ -66,3 +70,14 @@ export function interpolate(v: string): string {
 }
 
 export function ensureDir(p: string) { fs.mkdirSync(p, { recursive: true }); }
+
+/**
+ * 저장된 sessionStorage(origin 별)를 새 컨텍스트에 복원한다.
+ * storageState 는 쿠키·localStorage 만 저장하므로, sessionStorage 에 인증 토큰을 두는 시스템은 이것이 필요하다.
+ */
+export async function applySession(context: { addInitScript: (s: { content: string }) => Promise<unknown> }) {
+  if (!fs.existsSync(PATHS.authSession)) return;
+  const data = fs.readFileSync(PATHS.authSession, 'utf8');
+  await context.addInitScript({ content: `(() => { try { const all = ${data}; const s = all[location.origin]; if (!s) return;
+    for (const [k, v] of Object.entries(s)) if (sessionStorage.getItem(k) === null) sessionStorage.setItem(k, v); } catch (e) {} })();` });
+}

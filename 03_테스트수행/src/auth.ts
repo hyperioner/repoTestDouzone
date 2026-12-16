@@ -22,7 +22,11 @@ async function autoLogin(page: Page) {
   await page.fill(sel.pw, ENV.pw);
   await page.click(sel.submit);
   if (sel.success) await page.waitForSelector(sel.success, { timeout: 30_000 });
-  else await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
+  else {
+    // 성공 셀렉터가 없으면 로그인 버튼이 사라질 때까지 대기 (SPA 는 URL 이 바뀌지 않을 수 있음)
+    await page.waitForSelector(sel.submit, { state: 'hidden', timeout: 30_000 }).catch(() => {});
+    await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
+  }
   if (ENV.eaUrl) await page.goto(ENV.eaUrl, { waitUntil: 'domcontentloaded' });
 }
 
@@ -45,6 +49,15 @@ async function main() {
 
   ensureDir(path.dirname(PATHS.authState));
   await context.storageState({ path: PATHS.authState });
+  // sessionStorage 도 origin 별로 저장 (iframe 포함). 테스트·탐색 시 applySession() 으로 복원
+  await page.waitForTimeout(3000);
+  const session: Record<string, Record<string, string>> = {};
+  for (const p of context.pages()) for (const f of p.frames()) {
+    const r = await f.evaluate(() => ({ origin: location.origin, items: Object.fromEntries(Object.entries(sessionStorage)) })).catch(() => null);
+    if (r && r.origin !== 'null' && Object.keys(r.items).length) session[r.origin] = { ...(session[r.origin] ?? {}), ...r.items };
+  }
+  fs.writeFileSync(PATHS.authSession, JSON.stringify(session));
+  console.log(`sessionStorage 저장: ${Object.keys(session).map((o) => `${o}(${Object.keys(session[o]).length})`).join(', ') || '없음'}`);
   const eaUrl = page.url();
   fs.writeFileSync(PATHS.authMeta, JSON.stringify({ eaUrl, savedAt: new Date().toISOString() }, null, 2));
   console.log(`세션 저장 완료: ${PATHS.authState}\n전자결재 URL: ${eaUrl}`);

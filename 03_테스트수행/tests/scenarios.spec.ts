@@ -7,7 +7,7 @@
 import { test, chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENV, PATHS } from '../src/env.js';
+import { ENV, PATHS, applySession } from '../src/env.js';
 import { listScenarioFiles, parseScenario, validateScenario, scenarioHash, ver } from '../src/scenario.js';
 import { ScenarioRunner } from '../src/runner.js';
 
@@ -46,9 +46,11 @@ for (const file of listScenarioFiles(dir)) {
       // UX-C-01: 시나리오 단위로 Edge 브라우저에서 실행 (PC 에 Microsoft Edge 설치 필요)
       const browser = await chromium.launch({ channel: 'msedge', headless: ENV.headless });
       const ctx = await browser.newContext({ storageState: fs.existsSync(PATHS.authState) ? PATHS.authState : undefined, viewport: sc.meta.viewport ?? { width: 1920, height: 1080 }, locale: 'ko-KR' });
+      await applySession(ctx);
       try { await new ScenarioRunner(ctx, await ctx.newPage(), sc, testInfo).run(); } finally { await browser.close(); }
       return;
     }
+    await applySession(context); // 다음 탐색(goto)부터 적용
     if (sc.meta.viewport) await page.setViewportSize(sc.meta.viewport);
     await new ScenarioRunner(context, page, sc, testInfo).run();
   });

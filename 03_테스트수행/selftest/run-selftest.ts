@@ -43,6 +43,13 @@ ok('R001: 케이스별 성공분석(906)', exists('04_테스트결과', '케이�
 const rep = fs.readFileSync(path.join(OUT, '04_테스트결과', '케이스별', caseDir('TS-EA-901'), 'R001_결함보고서.md'), 'utf8');
 ok('결함보고서: 흐름도·재현절차·조치요청 포함', /```mermaid/.test(rep) && /재현 절차/.test(rep) && /개발자 조치 요청/.test(rep) && /color-contrast/.test(rep));
 ok('전체테스트목록 생성', exists('02_테스트시나리오', '00_전체테스트목록.md'));
+// 05_출력: 회차별 테스트보고서 + 케이스별 성공/결함 문서
+const outRep = exists('05_출력', r1, '테스트보고서.md') ? fs.readFileSync(path.join(OUT, '05_출력', r1, '테스트보고서.md'), 'utf8') : '';
+ok('05_출력: 테스트보고서(수행목록·결함건수·결함목록·관련문서)', /전체 테스트 수행 목록/.test(outRep) && /결함 목록/.test(outRep) && /TS-EA-901_결함\.md/.test(outRep) && /TS-EA-906_성공\.md/.test(outRep) && /수동 평가 대상/.test(outRep));
+const outDef = exists('05_출력', r1, '케이스', 'TS-EA-901_결함.md') ? fs.readFileSync(path.join(OUT, '05_출력', r1, '케이스', 'TS-EA-901_결함.md'), 'utf8') : '';
+const outLinks = [...outDef.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]).filter((t) => !/^(https?:|#)/.test(t));
+ok('05_출력: 케이스 결함/성공 문서 + 링크 유효', exists('05_출력', r1, '케이스', 'TS-EA-906_성공.md') && outLinks.length > 0 && outLinks.every((t) => fs.existsSync(path.resolve(OUT, '05_출력', r1, '케이스', decodeURI(t)))));
+ok('05_출력: README 회차 목록', exists('05_출력', 'README.md'));
 
 // 2회차: 기본 → 실패만 재수행, 성공(906) 제외
 const o2 = round(['--label', '셀프테스트 2회차']);
