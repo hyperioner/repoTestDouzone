@@ -43,6 +43,7 @@ ok('R001: 901/902/905 FAIL (심어둔 결함)', ['TS-EA-901', 'TS-EA-902', 'TS-E
 ok('R001: 906 PASS', s.cases['TS-EA-906']?.lastResult === 'PASS');
 ok('R001: 수동(907)·draft(908)·데이터변경(904) 제외', !s.cases['TS-EA-907'] && !s.cases['TS-EA-908'] && !s.cases['TS-EA-904'] && /수동 평가 대상/.test(o1) && /셀렉터 미확정/.test(o1) && /데이터 변경/.test(o1));
 ok('R001: 형식오류(903) 경고', /파싱 오류/.test(o1));
+ok('UC단위테스트: 기본 회차에서 자동 제외', /UC-EA-909[^\n]*UC단위테스트/.test(o1) && !s.cases['UC-EA-909']);
 ok('확장테스트: 기본 회차에서 자동 제외', /EX-EA-909[^\n]*확장테스트 \(기본 테스트 완료 후/.test(o1) && !s.cases['EX-EA-909']);
 const r1 = s.rounds[0]?.folder;
 ok('R001: 회차 문서 3종', ['테스트결과서.md', '성공분석보고서.md', '결함내역서.md'].every((f) => exists('04_테스트결과', '회차별', r1, f)));
@@ -114,6 +115,21 @@ const exPage = (() => { const d = path.join(HUBT, '4_테스트수행관리', '�
 const roleLine = exPage.match(/테스트 계정 \(랜덤 배정\) \| ([^|]+)\|/)?.[1] ?? '';
 const ids = [...roleLine.matchAll(/=(acc\d)/g)].map((m) => m[1]);
 ok('확장테스트: 강제 실행 PASS + 역할 랜덤 배정 기록(서로 다른 계정)', rx.status === 0 && sx.cases['EX-EA-909']?.lastResult === 'PASS' && ids.length === 2 && ids[0] !== ids[1]);
+
+// UC단위테스트: --plan 은 계획만, --uc --area --owner 는 계획 → 실행 → UC 결과(시트 열 순서 + CSV)
+const op = round(['--uc', '--area', '결재수신함', '--owner', '셀프담당', '--plan']);
+const planDir = path.join(HUBT, '4_테스트수행관리', '회차계획');
+const planOnly = fs.existsSync(planDir) ? fs.readdirSync(planDir).find((f) => f.endsWith('_수행계획.md')) ?? '' : '';
+ok('UC단위테스트: --plan 은 계획 문서만(실행 안 함)', !!planOnly && /UC-EA-909/.test(fs.readFileSync(path.join(planDir, planOnly), 'utf8')) && !state().cases['UC-EA-909'] && op.length > 0);
+const oa = round(['--uc', '--area', '없는영역', '--dry']);
+ok('UC단위테스트: 영역이 안 맞으면 대상 없음', !/UC-EA-909[^\n]*(신규|전수|지정)/.test(oa));
+round(['--uc', '--area', '결재수신함', '--owner', '셀프담당', '--label', 'UC단위테스트']);
+const su = state();
+const ru = su.rounds.at(-1);
+const ud = path.join(HUBT, '4_테스트수행관리', '회차', ru?.folder ?? '-');
+const sumU = fs.existsSync(path.join(ud, `00_${ru?.id}_총괄보고서.md`)) ? fs.readFileSync(path.join(ud, `00_${ru?.id}_총괄보고서.md`), 'utf8') : '';
+ok('UC단위테스트: 실행 PASS + 회차에 구분·영역·담당자 기록', su.cases['UC-EA-909']?.lastResult === 'PASS' && ru?.kind === 'UC단위테스트' && ru?.owner === '셀프담당');
+ok('UC단위테스트: 수행계획 + 계획 대비 결과 + UC 결과(MD·CSV)', fs.existsSync(path.join(ud, `00_${ru?.id}_수행계획.md`)) && /수행계획 대비/.test(sumU) && fs.existsSync(path.join(ud, '03_UC단위테스트결과.md')) && fs.existsSync(path.join(ud, '03_UC단위테스트결과.csv')));
 
 // 회차내보내기
 const ex = spawnSync('npx', ['tsx', 'src/hub.ts', '--export', 'R001'], { cwd: ROOT, env, encoding: 'utf8', shell: process.platform === 'win32' });

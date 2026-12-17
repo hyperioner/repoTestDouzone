@@ -90,7 +90,7 @@ function writeScenarioResult(dir: string, rc: RoundCtx, r: HubRound['results'][n
   });
   const first = shots.find((s) => /^defect-step/.test(s.name)) ?? shots.find((s) => s.name === 'evidence-final') ?? shots[0];
   const fm = ['---', `title: ${rc.id} · ${sc.meta.title}`, `type: 시나리오결과`, `round: ${rc.id}`, sc.meta.process ? `process: [${sc.meta.process}]` : '', `scenario: [${sc.meta.id}]`,
-    sc.meta.screen ? `screen: [${(sc.meta.screen.match(/SCR-\d+/g) ?? []).join(', ')}]` : '', `related: [../00_${rc.id}_총괄보고서.md, ../${kind === 'UIUX' ? '01_UIUX테스트결과' : '02_업무테스트결과'}.md]`, `updated: ${today()}`, '---'].filter(Boolean).join('\n');
+    sc.meta.screen ? `screen: [${(sc.meta.screen.match(/SCR-\d+/g) ?? []).join(', ')}]` : '', `related: [../00_${rc.id}_총괄보고서.md, ../${kind === 'UIUX' ? '01_UIUX테스트결과' : kind === 'UC단위테스트' ? '03_UC단위테스트결과' : '02_업무테스트결과'}.md]`, `updated: ${today()}`, '---'].filter(Boolean).join('\n');
   const body = `${fm}
 # ${rc.id} · ${sc.meta.title}
 
@@ -159,8 +159,25 @@ export function writeRoundPages(h: HubRound, st: State): string {
   });
   const fmHead = (title: string, type: string, extra = '') => `---\ntitle: ${title}\ntype: ${type}\nround: ${rc.id}\n${extra}updated: ${today()}\n---\n`;
 
+  // 수행계획 대비
+  const planF = path.join(dir, 'plan.json');
+  const plan = fs.existsSync(planF) ? (JSON.parse(fs.readFileSync(planF, 'utf8')) as { run: string[]; scope: string }) : undefined;
+  const doneIds = new Set(results.map((r) => r.sc.meta.id));
+  const notDone = plan ? plan.run.filter((i) => !doneIds.has(i)) : [];
+  const ucs = byKind('UC단위테스트');
+  if (ucs.length) writeUcResult(dir, rc, ucs, link);
+  const planSection = plan ? `## 0. 수행계획 대비 결과
+| 항목 | 계획 | 실제 |
+|---|---|---|
+| 구분 | ${esc(plan.scope)} | ${esc(roundScope(rc))} |
+| 대상 | ${plan.run.length}건 | 수행 ${results.length}건 (통과 ${pass} · 결함 ${fail} · 제외 ${skip}) |
+| 계획 대비 미수행 | - | ${notDone.length ? `**${notDone.length}건** — ${notDone.join(', ')}` : '없음'} |
+
+수행계획: [${rc.id} 수행계획](00_${rc.id}_수행계획.md)
+
+` : '';
   // 총괄보고서
-  fs.writeFileSync(path.join(dir, `00_${rc.id}_총괄보고서.md`), `${fmHead(`${rc.id} 총괄보고서`, '회차보고서', `related: [01_UIUX테스트결과.md, 02_업무테스트결과.md, ../../4.1_회차목록.md]\n`)}
+  fs.writeFileSync(path.join(dir, `00_${rc.id}_총괄보고서.md`), `${fmHead(`${rc.id} 총괄보고서`, '회차보고서', `related: [${plan ? `00_${rc.id}_수행계획.md, ` : ''}01_UIUX테스트결과.md, 02_업무테스트결과.md${ucs.length ? ', 03_UC단위테스트결과.md' : ''}, ../../4.1_회차목록.md]\n`)}
 # ${rc.id} 총괄보고서
 
 ## 회차 결과 한눈에 보기
@@ -169,7 +186,8 @@ ${pie(`${rc.id} 결과 (${results.length}건)`, [['통과', pass], ['결함', fa
 \`\`\`mermaid
 flowchart LR
   A["대상 선정<br/>실행 ${sel.run.length} · 제외 ${sel.excluded.length}"] --> B["UI/UX 테스트<br/>${cnt('UIUX', () => true)}건"]
-  A --> C["업무테스트${cnt('확장테스트', () => true) ? ' · 확장' : ''}<br/>${cnt('BIZ', () => true)}건"]
+  A --> C["업무테스트${cnt('확장테스트', () => true) ? ' · 확장' : ''}<br/>${cnt('BIZ', () => true)}건"]${ucs.length ? `
+  A --> U["UC단위테스트<br/>${ucs.length}건"] --> F` : ''}
   B --> D["통과 ${cnt('UIUX', (r) => r.cr.status === 'PASS')} · 결함 ${cnt('UIUX', (r) => r.cr.status === 'FAIL')}"]
   C --> E["통과 ${cnt('BIZ', (r) => r.cr.status === 'PASS')} · 결함 ${cnt('BIZ', (r) => r.cr.status === 'FAIL')}"]
   D --> F["결함 ${defects.length}건<br/>상 ${sevCnt('상')} · 중 ${sevCnt('중')} · 하 ${sevCnt('하')}"]
@@ -178,15 +196,16 @@ flowchart LR
   ${defects.length ? 'class F bad;' : ''}
 \`\`\`
 
-## 1. 요약
+${planSection}## 1. 요약
 | 항목 | 내용 |
 |---|---|
 | 회차 | ${rc.id} (${rc.mode}${rc.label ? ` · ${esc(rc.label)}` : ''}) |
+| 구분 · 담당자 | ${esc(roundScope(rc))} · 담당자 ${esc(rc.owner ?? '지정 안 함')} |
 | 수행 일시 | ${fmt(rc.at)} (소요 ${(rc.durationMs / 1000).toFixed(0)}초) |
 | 수행 | ${results.length}건 — ✅ 통과 ${pass} · ❌ 결함 ${fail} · ⏭ 제외 ${skip} |
 | 결함 | **${defects.length}건** (상 ${sevCnt('상')} · 중 ${sevCnt('중')} · 하 ${sevCnt('하')}) |
 | 미수행(대상 제외) | ${sel.excluded.length}건 — 수동 ${sel.excluded.filter((p) => /수동/.test(p.reason)).length} · 셀렉터 미확정 ${sel.excluded.filter((p) => /draft/.test(p.reason)).length} · 데이터 변경 ${sel.excluded.filter((p) => /데이터 변경/.test(p.reason)).length} · 성공 유지 ${sel.excluded.filter((p) => /성공 유지/.test(p.reason)).length} |
-| 세부 결과 | [UI/UX 테스트 결과](01_UIUX테스트결과.md) · [업무테스트 결과](02_업무테스트결과.md) |
+| 세부 결과 | [UI/UX 테스트 결과](01_UIUX테스트결과.md) · [업무테스트 결과](02_업무테스트결과.md)${ucs.length ? ' · [UC단위테스트 결과](03_UC단위테스트결과.md)' : ''} |
 
 ## 2. 결함 목록 (조치 대상)
 ${defects.length ? `| 심각도 | 테스트 | 유형 | 단계 | 결함이 난 동작 | 기대 결과 |\n|---|---|---|---|---|---|\n${defRows.join('\n')}` : '이번 회차에서 발견된 결함이 없습니다.'}
@@ -258,13 +277,124 @@ ${bt.filter((r) => (r.sc.meta.process ?? '-') === bp).map((r) => `| ${RESULT_ICO
   return dir;
 }
 
+// ===================== 회차 수행계획 =====================
+/** 회차 구분 이름: UC단위테스트 · 확장테스트 · 업무테스트 · UI/UX · 전체 */
+export const roundScope = (rc: Pick<RoundCtx, 'kind' | 'area' | 'owner' | 'mode'>) =>
+  [rc.kind ?? (rc.mode === '전수' ? '전체테스트' : '기본(UI/UX + 업무테스트)'), rc.area ? `영역 ${rc.area}` : '', rc.owner ? `담당자 ${rc.owner}` : ''].filter(Boolean).join(' · ');
+const planGroup = (sc: Scenario) => sc.meta.uc ? `${sc.meta.uc.l1 ?? '-'}${sc.meta.uc.l2 && sc.meta.uc.l2 !== '공통' ? ` › ${sc.meta.uc.l2}` : ''}` : sc.meta.form_group ? `${sc.meta.process ?? ''} › ${sc.meta.form_group}` : (sc.meta.process ?? sc.meta.area?.replace(/^[A-Z]_/, '') ?? '-');
+export function planFileOf(rc: Pick<RoundCtx, 'id' | 'folder'>, planOnly = false) {
+  return planOnly ? path.join(HUB(), '4_테스트수행관리', '회차계획', `${rc.id}_수행계획.md`) : path.join(roundDirOf(rc.folder), `00_${rc.id}_수행계획.md`);
+}
+/** 회차 실행 전에 수행계획(대상·담당자·영역·제외·보고서 구성)을 만든다. --plan 이면 계획만 */
+export function writeRoundPlan(rc: RoundCtx, sel: Selection, planOnly = false): string {
+  const file = planFileOf(rc, planOnly);
+  ensureDir(path.dirname(file));
+  const byKind = new Map<string, Scenario[]>();
+  for (const p of sel.run) { const k = kindOf(p.sc.meta.id); byKind.set(k, [...(byKind.get(k) ?? []), p.sc]); }
+  const groups = new Map<string, Scenario[]>();
+  for (const p of sel.run) { const g = `${kindOf(p.sc.meta.id)} | ${planGroup(p.sc)}`; groups.set(g, [...(groups.get(g) ?? []), p.sc]); }
+  const reasons = new Map<string, number>();
+  for (const p of sel.excluded) { const r = p.reason.replace(/\s*\(.*$/, ''); reasons.set(r, (reasons.get(r) ?? 0) + 1); }
+  const flow = ['```mermaid', 'flowchart LR', `  I(["지시: ${roundScope(rc).replace(/"/g, "'")}"]) --> S["대상 선정<br/>실행 ${sel.run.length} · 제외 ${sel.excluded.length}"]`];
+  [...byKind.entries()].forEach(([k, l], i) => flow.push(`  S --> K${i}["${k}<br/>${l.length}건"]`, `  K${i} --> R["회차 보고서<br/>계획 대비 결과"]`));
+  if (!byKind.size) flow.push('  S --> R["실행 대상 없음"]');
+  flow.push('```');
+  const reports = ['총괄보고서 (계획 대비 결과 포함)', byKind.has('UIUX') ? 'UI/UX 테스트 결과' : '', (byKind.has('업무테스트') || byKind.has('확장테스트')) ? '업무테스트 결과 (확장테스트 포함)' : '', byKind.has('UC단위테스트') ? 'UC단위테스트 결과 (보고용 시트 형식 + CSV)' : '', '시나리오별 결과 (실제 화면 증적)'].filter(Boolean);
+  const md = `---
+title: ${rc.id} 수행계획
+type: 회차계획
+round: ${rc.id}
+related: [${planOnly ? '../4.1_회차목록.md' : `00_${rc.id}_총괄보고서.md`}]
+updated: ${today()}
+---
+# ${rc.id} 수행계획
+
+## 수행 흐름
+${flow.join('\n')}
+
+## 1. 회차 개요
+| 항목 | 내용 |
+|---|---|
+| 회차 | ${rc.id}${planOnly ? ' (계획 — 아직 수행 전)' : ''} |
+| 구분 | ${esc(roundScope(rc))} |
+| 수행 방식 | ${rc.mode}${rc.label ? ` · ${esc(rc.label)}` : ''} |
+| 담당자 | ${esc(rc.owner ?? '지정 안 함 (사용자가 지정할 때만 기록)')} |
+| 영역 | ${esc(rc.area ?? '전체')} |
+| 계획 일시 | ${fmt(rc.at)} |
+| 실행 대상 | **${sel.run.length}건** — ${[...byKind.entries()].map(([k, l]) => `${k} ${l.length}`).join(' · ') || '없음'} |
+| 제외 | ${sel.excluded.length}건 — ${[...reasons.entries()].map(([r, n]) => `${esc(r)} ${n}`).join(' · ') || '없음'} |
+| 데이터 변경 | ${sel.run.filter((p) => p.sc.meta.data_change).length}건 포함 |
+| 수동 확인 단계가 있는 대상 | ${sel.run.filter((p) => p.sc.steps.some((s) => s.action === 'manual')).length}건 (담당자가 판정해 결과에 기록) |
+
+## 2. 실행 대상
+${[...groups.entries()].map(([g, l]) => `### ${esc(g.replace(' | ', ' — '))} (${l.length}건)
+| 테스트 | 수행방식 | 담당자 | 선정 사유 |
+|---|---|---|---|
+${l.map((sc) => `| ${esc(sc.meta.uc ? `No.${sc.meta.uc.no} ` : '')}${esc(sc.meta.title)} | ${sc.meta.type ?? '자동'}${sc.meta.data_change ? ' · 데이터 변경' : ''} | ${esc(rc.owner ?? sc.meta.owner ?? '-')} | ${esc(sel.run.find((p) => p.sc === sc)?.reason ?? '-')} |`).join('\n')}`).join('\n\n') || '실행할 대상이 없습니다.'}
+
+## 3. 주의 · 진입 조건
+${sel.warnings.length ? sel.warnings.map((w) => `- ${esc(w)}`).join('\n') : '- 특이 사항 없음'}
+
+## 4. 회차 보고서 구성 (이 계획에 따라 작성)
+${reports.map((r) => `- ${r}`).join('\n')}
+
+<!-- MD-ONLY -->
+## 세부 정보 (MD 전용)
+| 항목 | 값 |
+|---|---|
+| 명령 | \`${rc.cmd ?? '-'}\` |
+| 실행 대상 ID | ${sel.run.map((p) => p.sc.meta.id).join(', ') || '-'} |
+<!-- /MD-ONLY -->
+`;
+  fs.writeFileSync(file, md);
+  if (!planOnly) fs.writeFileSync(path.join(path.dirname(file), 'plan.json'), JSON.stringify({ id: rc.id, at: rc.at, scope: roundScope(rc), run: sel.run.map((p) => p.sc.meta.id) }, null, 1));
+  return file;
+}
+
+/** UC단위테스트 결과: 보고용 시트(UC 단위테스트) 열 순서 그대로 — CSV 는 시트의 1차/2차 테스트 칸에 붙여 넣기 */
+function writeUcResult(dir: string, rc: RoundCtx, ucs: HubRound['results'], link: (id: string, label: string) => string) {
+  const rows = [...ucs].sort((a, b) => (a.sc.meta.uc?.no ?? 0) - (b.sc.meta.uc?.no ?? 0));
+  const status = (s: string) => (s === 'PASS' ? 'Pass' : s === 'FAIL' ? 'Fail' : 'Skip');
+  const errText = (r: HubRound['results'][number]) => r.cr.defects.map((d) => `${d.step}단계 ${d.desc || d.action}: ${d.message}`).join(' / ');
+  const manual = (r: HubRound['results'][number]) => r.cr.steps.filter((s) => s.status === 'MANUAL').length;
+  const day = fmt(rc.at).slice(0, 10);
+  const l1s = [...new Set(rows.map((r) => r.sc.meta.uc?.l1 ?? '-'))];
+  fs.writeFileSync(path.join(dir, '03_UC단위테스트결과.md'), `---
+title: ${rc.id} UC단위테스트 결과
+type: 회차보고서
+round: ${rc.id}
+related: [00_${rc.id}_총괄보고서.md]
+updated: ${today()}
+---
+# ${rc.id} UC단위테스트 결과
+
+## 결과 분포
+${pie(`UC단위테스트 ${rows.length}건`, [['Pass', rows.filter((r) => r.cr.status === 'PASS').length], ['Fail', rows.filter((r) => r.cr.status === 'FAIL').length], ['Skip', rows.filter((r) => r.cr.status === 'SKIP').length]])}
+
+## 업무구분별 결과
+| Level1 | 대상 | Pass | Fail | Skip |
+|---|---|---|---|---|
+${l1s.map((l) => { const g = rows.filter((r) => (r.sc.meta.uc?.l1 ?? '-') === l); return `| ${esc(l)} | ${g.length} | ${g.filter((r) => r.cr.status === 'PASS').length} | ${g.filter((r) => r.cr.status === 'FAIL').length} | ${g.filter((r) => r.cr.status === 'SKIP').length} |`; }).join('\n')}
+
+## 보고용 시트 형식 결과
+> 열 순서는 보고용 시트(UC 단위테스트)와 같습니다. 같은 폴더의 \`03_UC단위테스트결과.csv\` 를 시트의 테스트 칸(일자·담당자·상태·오류내용)에 붙여 넣을 수 있습니다.
+
+| No | 업무구분 | Level1 | Level2 | Level3 | 시나리오 명 | 일자 | 담당자 | 상태 | 오류내용 · 수동 확인 |
+|---|---|---|---|---|---|---|---|---|---|
+${rows.map((r) => { const u = r.sc.meta.uc ?? { no: 0 }; return `| ${u.no} | ${esc(u.biz)} | ${esc(u.l1)} | ${esc(u.l2)} | ${esc(u.l3)} | ${link(r.sc.meta.id, r.sc.meta.title)} | ${day} | ${esc(rc.owner ?? r.sc.meta.owner ?? '-')} | ${status(r.cr.status)} | ${esc(errText(r) || (manual(r) ? '수동 확인 ' + manual(r) + '단계 — 담당자 판정' : '-'))} |`; }).join('\n') || '| - | - | - | - | - | - | - | - | - | - |'}
+`);
+  const csvq = (s: unknown) => `"${String(s ?? '').replace(/"/g, '""')}"`;
+  fs.writeFileSync(path.join(dir, '03_UC단위테스트결과.csv'), '\uFEFF' + ['No,업무구분,Level1,Level2,Level3,Level4,시나리오 명,일자,담당자,상태,오류내용',
+    ...rows.map((r) => { const u = r.sc.meta.uc ?? { no: 0 }; return [u.no, u.biz, u.l1, u.l2, u.l3, u.l4, r.sc.meta.title, day, rc.owner ?? r.sc.meta.owner ?? '', status(r.cr.status), errText(r)].map(csvq).join(','); })].join('\r\n'));
+}
+
 // ===================== AUTO 구간 =====================
 type Ctx = { list: Scenario[]; st: State; file: string };
 function roundFolderFile(folder: string, id: string) { return path.join(roundDirOf(folder), `00_${id}_총괄보고서.md`); }
 
 const AUTO: Record<string, (c: Ctx, arg?: string) => string> = {
   STATUS({ list, st }) {
-    const bt = list.filter((s) => s.meta.id.startsWith('BT-')), ex = list.filter((s) => s.meta.id.startsWith('EX-')), ui = list.filter((s) => !isBiz(s.meta.id));
+    const bt = list.filter((s) => s.meta.id.startsWith('BT-')), ex = list.filter((s) => s.meta.id.startsWith('EX-')), uc = list.filter((s) => s.meta.id.startsWith('UC-')), ui = list.filter((s) => kindOf(s.meta.id) === 'UIUX');
     const res = (s: Scenario) => st.cases[s.meta.id]?.lastResult;
     const row = (name: string, l: Scenario[]) => `| ${name} | ${l.length} | ${l.filter((s) => (s.meta.status ?? 'ready') === 'ready' && !hasTbd(s) && s.meta.type !== '수동').length} | ${l.filter((s) => s.meta.status === 'draft').length} | ${l.filter((s) => s.meta.type === '수동').length} | ${l.filter((s) => s.meta.data_change).length} | ${l.filter((s) => res(s) === 'PASS').length} | ${l.filter((s) => res(s) === 'FAIL').length} | ${l.filter((s) => !res(s) || res(s) === 'SKIP').length} |`;
     const openDef = Object.values(st.cases).filter((c) => c.lastResult === 'FAIL').reduce((n, c) => n + (c.history.at(-1)?.defects ?? 0), 0);
@@ -275,6 +405,7 @@ const AUTO: Record<string, (c: Ctx, arg?: string) => string> = {
 ${row('UI/UX 테스트', ui)}
 ${row('업무테스트', bt)}
 ${ex.length ? `${row('확장테스트 (기본 수행 이후)', ex)}
+` : ''}${uc.length ? `${row('UC단위테스트 (보고용 · 명시 지시 시)', uc)}
 ` : ''}${row('**합계**', list)}
 
 | 회차 수 | 최근 회차 | 누적 발견 결함 | 미해결 결함 | 갱신 |
@@ -304,7 +435,7 @@ ${pie(`업무테스트 구성 (${bt.length}건)`, [['정상', bt.filter((s) => s
     if (!st.rounds.length) return '아직 수행한 회차가 없습니다. 사용자 지시에 따라 회차를 수행하면 여기에 자동으로 추가됩니다.';
     return `| 회차 | 일시 | 방식 | 사유 | 실행 | ✅ 통과 | ❌ 결함 케이스 | 결함 | 총괄보고서 |\n|---|---|---|---|---|---|---|---|---|\n${[...st.rounds].reverse().map((r) => {
       const f = roundFolderFile(r.folder, r.id);
-      return `| ${r.id} | ${fmt(r.at)} | ${r.mode} | ${esc(r.label) || '-'} | ${r.selected} | ${r.pass} | ${r.fail} | ${r.defects} | ${fs.existsSync(f) ? `[보기](${rel(path.dirname(file), f)})` : '-'} |`;
+      return `| ${r.id} | ${fmt(r.at)} | ${r.mode}${r.kind || r.area || r.owner ? ` · ${esc(roundScope({ ...r, mode: r.mode }))}` : ''} | ${esc(r.label) || '-'} | ${r.selected} | ${r.pass} | ${r.fail} | ${r.defects} | ${fs.existsSync(f) ? `[보기](${rel(path.dirname(file), f)})` : '-'} |`;
     }).join('\n')}`;
   },
   DEFECTS({ st, list, file }) {
@@ -327,8 +458,15 @@ ${pie(`업무테스트 구성 (${bt.length}건)`, [['정상', bt.filter((s) => s
     void head; void bps;
     return `| 구분 | 테스트 시나리오 | 수행 방식 | 준비 상태 | 최근 결과 |\n|---|---|---|---|---|\n${rows.join('\n')}\n\n<!-- MD-ONLY -->\n| ID | 시나리오 | 프로세스 | 버전 | 관련 UI/UX |\n|---|---|---|---|---|\n${l.map((s) => `| ${s.meta.id} | ${esc(s.meta.title)} | ${s.meta.process} | v${ver(s.meta.version)} | ${(s.meta.related ?? []).join(', ') || '-'} |`).join('\n')}\n<!-- /MD-ONLY -->`;
   },
+  UC_LIST({ list, st, file }) {
+    const uc = list.filter((s) => s.meta.id.startsWith('UC-')).sort((a, b) => (a.meta.uc?.no ?? 0) - (b.meta.uc?.no ?? 0));
+    if (!uc.length) return 'UC단위테스트 시나리오가 없습니다.';
+    const res = (id: string) => { const c = st.cases[id]; return c?.lastResult ? `${RESULT_ICON[c.lastResult]} (${c.lastRound})` : '⬜ 미수행'; };
+    const l1s = [...new Set(uc.map((s) => s.meta.uc?.l1 ?? '-'))];
+    return l1s.map((l) => `### ${l}\n| No | 시나리오 | 구분 | 문의처 | 수행 방식 | 준비 상태 | 최근 결과 |\n|---|---|---|---|---|---|---|\n${uc.filter((s) => (s.meta.uc?.l1 ?? '-') === l).map((s) => `| ${s.meta.uc?.no} | [${esc(s.meta.title)}](${rel(path.dirname(file), s.file)}) | ${esc([s.meta.uc?.l2, s.meta.uc?.l3].filter((x) => x && x !== '공통').join(' › ') || '공통')} | ${esc(s.meta.uc?.contact || '-')} | ${s.meta.type ?? '자동'}${s.meta.data_change ? ' · ⚠️데이터변경' : ''} | ${s.meta.status === 'draft' || hasTbd(s) ? '요소 미확정' : s.meta.type === '수동' ? '수동 평가' : '실행 가능'} | ${res(s.meta.id)} |`).join('\n')}`).join('\n\n');
+  },
   UIUX_LIST({ list, st, file }) {
-    const ui = list.filter((s) => !isBiz(s.meta.id));
+    const ui = list.filter((s) => kindOf(s.meta.id) === 'UIUX');
     const areas = [...new Set(ui.map((s) => s.meta.area ?? '-'))].sort();
     const res = (id: string) => { const c = st.cases[id]; return c?.lastResult ? `${RESULT_ICON[c.lastResult]} (${c.lastRound})` : '⬜ 미수행'; };
     return areas.map((a) => `### ${a.replace(/^[A-Z]_/, '')}\n| 테스트 시나리오 | 수행 방식 | 준비 상태 | 최근 결과 |\n|---|---|---|---|\n${ui.filter((s) => (s.meta.area ?? '-') === a).map((s) => `| [${esc(s.meta.title)}](${rel(path.dirname(file), s.file)}) | ${s.meta.type ?? '자동'}${s.meta.data_change ? ' · ⚠️데이터변경' : ''} | ${s.meta.status === 'draft' || hasTbd(s) ? '요소 미확정' : s.meta.type === '수동' ? '수동 평가' : '실행 가능'} | ${res(s.meta.id)} |`).join('\n')}`).join('\n\n');

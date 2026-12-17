@@ -75,6 +75,12 @@ export interface Scenario {
     form?: string;
     /** 확장테스트: 결재 흐름 변형 (승인·반려재상신·합의·병렬·참조·수신·회람 …) */
     flow?: string;
+    /** 확장테스트: 신청서 양식 그룹 (결재 지원 > 신청서 양식 선택: 공용 · 미코 · 미코파워 · 현대중공업파워시스템 …) */
+    form_group?: string;
+    /** UC단위테스트: 보고용 시트의 원본 행 (No · 업무구분 · Level1~4 · 문의처) */
+    uc?: { no: number; biz?: string; l1?: string; l2?: string; l3?: string; l4?: string; contact?: string };
+    /** 담당자 — 사용자가 지정한 경우에만 기록 */
+    owner?: string;
     /** UI/UX 시나리오 중 이 업무테스트와 함께 보는 케이스 */
     related?: string[];
   };

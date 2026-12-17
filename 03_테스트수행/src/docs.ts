@@ -88,7 +88,7 @@ function copyEvidence(src: string | undefined, dstDir: string, name: string): st
   return dst;
 }
 
-export interface RoundCtx { id: string; folder: string; at: string; mode: RoundInfo['mode']; label: string; durationMs: number; pwVersion: string }
+export interface RoundCtx { id: string; folder: string; at: string; mode: RoundInfo['mode']; label: string; durationMs: number; pwVersion: string; kind?: string; area?: string; owner?: string; cmd?: string }
 export interface DefectRow { id: string; sev: Sev; d: Defect; sc: Scenario; cr: CaseResult; doc: string }
 
 // ===================== 케이스별: 결함보고서 =====================
@@ -468,9 +468,12 @@ export function writeCatalog(list: Scenario[], st: State) {
   const root = PATHS.catalogDir;
   ensureDir(root);
   // UI/UX 시나리오는 영역 문자(A~H), 업무테스트(BT-EA)는 업무프로세스(BP01~)로 묶는다
-  const areaOf = (s: Scenario) => (/^(BT|EX)-/.test(s.meta.id) ? (s.meta.process ?? 'BP') : (s.meta.area ?? path.basename(path.dirname(s.file))).charAt(0));
-  const areas = [...new Set(list.map(areaOf))].sort((a, b) => (a.startsWith('BP') === b.startsWith('BP') ? a.localeCompare(b) : a.startsWith('BP') ? 1 : -1));
+  const areaOf = (s: Scenario) => (s.meta.id.startsWith('UC-') ? 'UC' : /^(BT|EX)-/.test(s.meta.id) ? (s.meta.process ?? 'BP') : (s.meta.area ?? path.basename(path.dirname(s.file))).charAt(0));
+  const rank = (a: string) => (a === 'UC' ? 2 : a.startsWith('BP') ? 1 : 0);
+  const areas = [...new Set(list.map(areaOf))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  AREA_NAMES.UC = 'UC단위테스트 · 보고용 (사용자가 UC단위테스트로 지시할 때 수행)';
   for (const s of list) {
+    if (s.meta.id.startsWith('UC-')) continue;
     const a = s.meta.area ?? path.basename(path.dirname(s.file));
     const bp = a.match(/^(BP\d{2})_(.+)$/);
     if (bp) { if (!AREA_NAMES[bp[1]]) AREA_NAMES[bp[1]] = `${s.meta.id.startsWith('EX-') ? '확장테스트 · 기본 수행 이후' : '업무테스트'} · ${bp[2].replace(/_/g, ' ')}`; continue; }
@@ -485,6 +488,7 @@ export function writeCatalog(list: Scenario[], st: State) {
     mind.push(`    ${a}[${a} ${AREA_NAMES[a] ?? ''}]`);
     const inArea = list.filter((x) => areaOf(x) === a);
     if (inArea.some((x) => x.meta.id.startsWith('EX-'))) { mind.push(`      ${a}EX(확장테스트 ${inArea.length}건)`); continue; }
+    if (a === 'UC') { for (const l of [...new Set(inArea.map((x) => x.meta.uc?.l1 ?? '-'))]) mind.push(`      UC${[...l].map((c) => c.charCodeAt(0).toString(36)).join('')}(${l.replace(/[()[\]{}/]/g, ' ')} ${inArea.filter((x) => (x.meta.uc?.l1 ?? '-') === l).length}건)`); continue; }
     for (const s of inArea) mind.push(`      ${s.meta.id.replace(/-/g, '')}(${s.meta.id.slice(0, 2)}${s.meta.id.slice(-3)} ${s.meta.title.replace(/[()[\]{}]/g, ' ').slice(0, 22)})`);
   }
   mind.push('```');

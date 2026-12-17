@@ -8,7 +8,11 @@
  *   npm run round -- --retest             재결함테스트: 직전 회차에서 실패(결함)한 케이스만
  *   npm run round -- --extended           확장테스트(EX-EA) 포함 — 기본 결재 프로세스 검증(진입 조건) 후
  *   npm run round -- --kind 확장테스트 --force-extended   진입 조건 미충족이어도 강제
- *   npm run round -- --kind 업무테스트     유형 한정 (UIUX | 업무테스트)
+ *   npm run round -- --kind 업무테스트     유형 한정 (UIUX | 업무테스트 | 확장테스트 | UC단위테스트)
+ *   npm run round -- --uc                 UC단위테스트(보고용 시나리오)만 — 사용자가 UC단위테스트로 지시할 때
+ *   npm run round -- --area "결재 지원"     영역 지정 (UI/UX 영역 · BPnn · UC 업무구분/Level · 양식 그룹, 쉼표로 여러 개)
+ *   npm run round -- --owner 홍길동        담당자 지정 (계획·보고서에 기록) / --owner-only: 시나리오 owner 가 같은 것만
+ *   npm run round -- --plan               회차 수행계획만 작성 (06_통합관리/4_테스트수행관리/회차계획/) — 실행 안 함
  *   npm run round -- --data-change        데이터 변경 시나리오 포함 (테스트 계정에서만)
  *   npm run round -- --label "결함 조치 재테스트"   회차 사유 기록
  *   npm run round -- --dry                대상 선정 결과만 보기 (실행 안 함)
@@ -30,7 +34,7 @@ import {
 } from './docs.js';
 import type { Scenario } from './types.js';
 import { writeOutputPackage } from './output.js';
-import { syncHub } from './hub.js';
+import { syncHub, writeRoundPlan } from './hub.js';
 
 const argv = process.argv.slice(2);
 const flag = (k: string) => argv.includes(k);
@@ -80,7 +84,7 @@ export async function finalizeRound(rc: RoundCtx, sel: Selection, list: Scenario
   }
   if (updateState) {
     st.rounds = st.rounds.filter((r) => r.id !== rc.id);
-    st.rounds.push({ id: rc.id, folder: rc.folder, at: rc.at, mode: rc.mode, label: rc.label, selected: sel.run.length,
+    st.rounds.push({ id: rc.id, folder: rc.folder, at: rc.at, mode: rc.mode, label: rc.label, kind: rc.kind, area: rc.area, owner: rc.owner, selected: sel.run.length,
       pass: results.filter((r) => r.cr.status === 'PASS').length, fail: results.filter((r) => r.cr.status === 'FAIL').length,
       skip: results.filter((r) => r.cr.status === 'SKIP').length, defects: defects.length });
     saveState(st);
@@ -102,10 +106,10 @@ async function main() {
   const { list, broken } = loadScenarios();
   const st = loadState();
   const cases = (opt('--cases') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-  const kindArg = opt('--kind');
+  const kindArg = flag('--uc') ? 'UC단위테스트' : opt('--kind');
   const kind = (KINDS as string[]).includes(kindArg ?? '') ? (kindArg as Kind) : undefined;
-  if (kindArg && !kind) { console.error('--kind 는 UIUX | 업무테스트 | 확장테스트'); process.exit(1); }
-  const sel = selectCases(list, st, { all: flag('--all'), cases, allowDataChange: flag('--data-change'), pending: flag('--pending'), retest: flag('--retest'), kind, extended: flag('--extended'), forceExtended: flag('--force-extended') });
+  if (kindArg && !kind) { console.error('--kind 는 UIUX | 업무테스트 | 확장테스트 | UC단위테스트'); process.exit(1); }
+  const sel = selectCases(list, st, { all: flag('--all'), cases, allowDataChange: flag('--data-change'), pending: flag('--pending'), retest: flag('--retest'), kind, extended: flag('--extended'), forceExtended: flag('--force-extended'), area: opt('--area'), owner: opt('--owner'), ownerOnly: flag('--owner-only') });
   sel.warnings.push(...broken.map((b) => `파싱 오류: ${b}`));
 
   console.log(`\n[대상 선정] 실행 ${sel.run.length}건 / 제외 ${sel.excluded.length}건`);
@@ -113,18 +117,21 @@ async function main() {
   for (const p of sel.excluded) console.log(`  · ${p.sc.meta.id} ${p.sc.meta.title} — ${p.reason}`);
   for (const w of sel.warnings) console.log(`  ⚠️ ${w}`);
   if (flag('--dry')) return;
-  if (!sel.run.length) { console.log('\n실행할 케이스가 없습니다. (모두 성공 유지 상태이면 --all 로 전수 테스트)'); writeCatalog(list, st); return; }
 
   const now = new Date();
   const id = nextRoundId(st);
-  const rc: RoundCtx = { id, folder: `${id}_${stamp(now)}`, at: now.toISOString(), mode: flag('--all') ? '전수' : cases.length ? '지정' : flag('--retest') ? '재결함테스트' : flag('--pending') ? '미수행' : '재수행', label: opt('--label') ?? '', durationMs: 0, pwVersion: '' };
+  const cmd = `npm run round -- ${argv.join(' ')}`.trim();
+  const rc: RoundCtx = { id, folder: `${id}_${stamp(now)}`, at: now.toISOString(), mode: flag('--all') ? '전수' : cases.length ? '지정' : flag('--retest') ? '재결함테스트' : flag('--pending') ? '미수행' : '재수행', label: opt('--label') ?? '', durationMs: 0, pwVersion: '', kind, area: opt('--area'), owner: opt('--owner'), cmd };
+  if (flag('--plan')) { const f = writeRoundPlan(rc, sel, true); console.log(`\n[${id}] 수행계획 작성: ${f}`); await syncHub({ list, st }); return; }
+  if (!sel.run.length) { console.log('\n실행할 케이스가 없습니다. (모두 성공 유지 상태이면 --all 로 전수 테스트)'); writeCatalog(list, st); return; }
+  const planFile = writeRoundPlan(rc, sel);
+  console.log(`  수행계획: ${planFile}`);
   const evidence = path.join(PATHS.roundResults, rc.folder, '증적');
   ensureDir(evidence);
   const jsonPath = path.join(evidence, 'results.json');
   fs.writeFileSync(path.join(evidence, 'selection.json'), JSON.stringify({ rc, run: sel.run.map((p) => ({ id: p.sc.meta.id, reason: p.reason })), excluded: sel.excluded.map((p) => ({ id: p.sc.meta.id, reason: p.reason })), warnings: sel.warnings }, null, 2));
 
   const config = opt('--config') ?? 'playwright.config.ts';
-  const cmd = `npm run round -- ${argv.join(' ')}`.trim();
   console.log(`\n[${rc.id}] 실행 시작 (${rc.mode})\n`);
   spawnSync('npx', ['playwright', 'test', '--config', config], {
     cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32',

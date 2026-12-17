@@ -54,12 +54,14 @@ export const ACTIONS: Record<string, { kind: 'action' | 'check' | 'manual'; need
 export const ver = (v: unknown) => (v === undefined || v === null || v === '' ? '1.0' : typeof v === 'number' && Number.isInteger(v) ? v.toFixed(1) : String(v));
 
 export const STD_RE = /^UX-(L|N|F|P|A|C|H|E)-\d{2}$/;
-/** 시나리오 ID: TS-EA-NNN = UI/UX 테스트, BT-EA-NNN = 업무(프로세스) 테스트, EX-EA-NNN = 확장 테스트(기본 수행 이후) */
-export const ID_RE = /^(TS|BT|EX)-EA-\d{3}$/;
-export type Kind = 'UIUX' | '업무테스트' | '확장테스트';
-export const KINDS: Kind[] = ['UIUX', '업무테스트', '확장테스트'];
-/** 시나리오 유형: UI/UX | 업무테스트 | 확장테스트 */
-export const kindOf = (id: string): Kind => (id.startsWith('BT-') ? '업무테스트' : id.startsWith('EX-') ? '확장테스트' : 'UIUX');
+/** 시나리오 ID: TS-EA-NNN = UI/UX 테스트, BT-EA-NNN = 업무(프로세스) 테스트, EX-EA-NNN = 확장 테스트(기본 수행 이후), UC-EA-NNN = UC단위테스트(보고용, 명시 지시 시) */
+export const ID_RE = /^(TS|BT|EX|UC)-EA-\d{3}$/;
+export type Kind = 'UIUX' | '업무테스트' | '확장테스트' | 'UC단위테스트';
+export const KINDS: Kind[] = ['UIUX', '업무테스트', '확장테스트', 'UC단위테스트'];
+/** 시나리오 유형: UI/UX | 업무테스트 | 확장테스트 | UC단위테스트 */
+export const kindOf = (id: string): Kind => (id.startsWith('BT-') ? '업무테스트' : id.startsWith('EX-') ? '확장테스트' : id.startsWith('UC-') ? 'UC단위테스트' : 'UIUX');
+/** 회차 영역 지정(--area) 매칭 대상 문자열: UI/UX 영역 · 업무프로세스 · UC 업무구분/Level · 양식 그룹 · 대상 화면 */
+export const areaText = (m: Scenario['meta']) => [m.area, m.process, m.uc?.biz, m.uc?.l1, m.uc?.l2, m.uc?.l3, m.form_group, m.form, m.screen].filter(Boolean).join(' ');
 /** 업무프로세스(BPnn)에 묶인 시나리오 (업무테스트 + 확장테스트) */
 export const isBiz = (id: string) => /^(BT|EX)-/.test(id);
 const TBD_RE = /^TBD/i;
@@ -83,7 +85,7 @@ export function validateScenario(s: Scenario): string[] {
   const errs: string[] = [];
   const f = path.basename(s.file);
   const m = s.meta ?? ({} as Scenario['meta']);
-  if (!m.id || !ID_RE.test(m.id)) errs.push(`${f}: id 는 TS-EA-NNN(UI/UX) · BT-EA-NNN(업무테스트) · EX-EA-NNN(확장테스트) 형식이어야 합니다 (현재: ${m.id})`);
+  if (!m.id || !ID_RE.test(m.id)) errs.push(`${f}: id 는 TS-EA-NNN(UI/UX) · BT-EA-NNN(업무테스트) · EX-EA-NNN(확장테스트) · UC-EA-NNN(UC단위테스트) 형식이어야 합니다 (현재: ${m.id})`);
   if (!m.title) errs.push(`${f}: title 누락`);
   if (m.priority && !['High', 'Medium', 'Low'].includes(m.priority)) errs.push(`${f}: priority 는 High|Medium|Low`);
   if (m.type && !['자동', '반자동', '수동'].includes(m.type)) errs.push(`${f}: type 은 자동|반자동|수동`);
@@ -114,7 +116,7 @@ export function listScenarioFiles(dir: string): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) { if (!e.name.startsWith('_')) out.push(...listScenarioFiles(p)); }
-    else if (/^(TS|BT|EX)-EA-\d{3}.*\.md$/.test(e.name)) out.push(p);
+    else if (/^(TS|BT|EX|UC)-EA-\d{3}.*\.md$/.test(e.name)) out.push(p);
   }
   return out.sort();
 }

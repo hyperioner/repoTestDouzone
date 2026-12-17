@@ -6,12 +6,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PATHS, ensureDir } from './env.js';
-import { scenarioHash, validateScenario, hasTbd, ver, kindOf, type Kind } from './scenario.js';
+import { scenarioHash, validateScenario, hasTbd, ver, kindOf, areaText, type Kind } from './scenario.js';
 import type { Scenario } from './types.js';
 
 export interface CaseHistory { round: string; at: string; version: string; hash: string; result: 'PASS' | 'FAIL' | 'SKIP'; defects: number; doc: string; perf?: { target: string; ms: number }[] }
 export interface CaseState { title: string; file: string; lastResult?: 'PASS' | 'FAIL' | 'SKIP'; lastRound?: string; version?: string; hash?: string; passedHash?: string; history: CaseHistory[] }
-export interface RoundInfo { id: string; folder: string; at: string; mode: '재수행' | '전수' | '지정' | '미수행' | '재결함테스트'; label: string; selected: number; pass: number; fail: number; skip: number; defects: number }
+export interface RoundInfo { id: string; folder: string; at: string; mode: '재수행' | '전수' | '지정' | '미수행' | '재결함테스트'; label: string; kind?: string; area?: string; owner?: string; planned?: number; selected: number; pass: number; fail: number; skip: number; defects: number }
 export interface State { rounds: RoundInfo[]; cases: Record<string, CaseState> }
 
 const file = () => path.join(PATHS.runHistory, '_state.json');
@@ -37,9 +37,14 @@ export function extendedGate(list: Scenario[], st: State): { ok: boolean; total:
   return { ok: base.length > 0 && passed === base.length, total: base.length, passed, bps };
 }
 
-export function selectCases(list: Scenario[], st: State, opt: { all: boolean; cases: string[]; allowDataChange: boolean; pending?: boolean; retest?: boolean; kind?: Kind; extended?: boolean; forceExtended?: boolean }): Selection {
+/** 테스터를 지정하지 않은 UC단위테스트 회차에서 제외하는 문의처(외부 테스터) */
+export const EXT_TESTERS = (process.env.UC_EXCLUDE_CONTACT ?? '더존').split(',').map((x) => x.trim()).filter(Boolean);
+
+export function selectCases(list: Scenario[], st: State, opt: { all: boolean; cases: string[]; allowDataChange: boolean; pending?: boolean; retest?: boolean; kind?: Kind; extended?: boolean; forceExtended?: boolean; area?: string; owner?: string; ownerOnly?: boolean }): Selection {
   const run: Pick[] = [], excluded: Pick[] = [], warnings: string[] = [];
   const gate = extendedGate(list, st);
+  const wantUC = !!(opt.kind === 'UC단위테스트' || opt.cases.some((c) => c.startsWith('UC-')));
+  const areas = (opt.area ?? '').split(',').map((a) => a.trim()).filter(Boolean);
   const wantExt = !!(opt.extended || opt.kind === '확장테스트' || opt.cases.some((c) => c.startsWith('EX-')));
   if (wantExt && !gate.ok) warnings.push(`확장테스트 진입 조건 미충족: 기본 결재 프로세스(${gate.bps.join('·')}) 실행 가능 업무테스트 ${gate.total}건 중 최근 통과 ${gate.passed}건${opt.forceExtended ? ' — --force-extended 로 강제 실행' : ''}`);
   for (const sc of list) {
@@ -52,6 +57,11 @@ export function selectCases(list: Scenario[], st: State, opt: { all: boolean; ca
     if (errs.length) { excluded.push({ sc, reason: `형식 오류: ${errs[0]}` }); continue; }
     if (opt.cases.length && !opt.cases.includes(id)) continue;
     if (opt.kind && kindOf(id) !== opt.kind) continue;
+    if (areas.length && !areas.some((a) => areaText(sc.meta).includes(a))) continue; // 영역 지정: 범위 밖은 대상 아님
+    if (opt.ownerOnly && opt.owner && sc.meta.owner !== opt.owner && sc.meta.uc?.contact !== opt.owner) continue;       // 그 테스터(담당·문의처) 시나리오만
+    if (kindOf(id) === 'UC단위테스트' && !wantUC) { excluded.push({ sc, reason: 'UC단위테스트 (사용자가 UC단위테스트로 지시할 때 --uc 로 실행)' }); continue; }
+    // 테스터(수행자) 미지정이면 문의처가 외부 테스터(더존)인 영역은 제외 — 테스터 이름은 계정이 아니라 수행하는 사람 (20261217_004)
+    if (kindOf(id) === 'UC단위테스트' && !opt.owner && EXT_TESTERS.includes(sc.meta.uc?.contact ?? '')) { excluded.push({ sc, reason: `${sc.meta.uc?.contact} 테스터 영역 — 테스터 미지정 시 제외 (--owner <테스터 이름> 으로 지정하면 포함)` }); continue; }
     if (kindOf(id) === '확장테스트') {
       if (!wantExt) { excluded.push({ sc, reason: '확장테스트 (기본 테스트 완료 후 --extended 로 실행)' }); continue; }
       if (!gate.ok && !opt.forceExtended) { excluded.push({ sc, reason: `확장테스트 진입 조건 미충족 (기본 결재 ${gate.passed}/${gate.total} 통과, --force-extended 로 강제)` }); continue; }
