@@ -1,0 +1,738 @@
+{
+  "rc": {
+    "id": "R001",
+    "folder": "R001_20261217_1304",
+    "at": "2026-12-17T04:04:38.888Z",
+    "mode": "재수행",
+    "label": "UC단위테스트 조회 22건",
+    "durationMs": 0,
+    "pwVersion": "",
+    "kind": "UC단위테스트",
+    "cmd": "npm run round -- --uc --label UC단위테스트 조회 22건"
+  },
+  "run": [
+    {
+      "id": "UC-EA-001",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-010",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-011",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-012",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-013",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-014",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-015",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-016",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-017",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-018",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-019",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-020",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-021",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-022",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-023",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-024",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-025",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-026",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-027",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-028",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-029",
+      "reason": "신규"
+    },
+    {
+      "id": "UC-EA-030",
+      "reason": "신규"
+    }
+  ],
+  "excluded": [
+    {
+      "id": "UC-EA-002",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-003",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-004",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-005",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-006",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-007",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-008",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-009",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-031",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-032",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-033",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-034",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-035",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-036",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-037",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-038",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-039",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-040",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-041",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-042",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-043",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-044",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-045",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-046",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-047",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-048",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-049",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-050",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-051",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-052",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-053",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-054",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-055",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-056",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-057",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-058",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-059",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-060",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-061",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-062",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-063",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-064",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-065",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-066",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-067",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-068",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-069",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-070",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-071",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-072",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-073",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-074",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-075",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-076",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-077",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-078",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-079",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-080",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-081",
+      "reason": "더존 테스터 영역 — 테스터 미지정 시 제외 (--owner <테스터 이름> 으로 지정하면 포함)"
+    },
+    {
+      "id": "UC-EA-082",
+      "reason": "더존 테스터 영역 — 테스터 미지정 시 제외 (--owner <테스터 이름> 으로 지정하면 포함)"
+    },
+    {
+      "id": "UC-EA-083",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-084",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-085",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-086",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-087",
+      "reason": "더존 테스터 영역 — 테스터 미지정 시 제외 (--owner <테스터 이름> 으로 지정하면 포함)"
+    },
+    {
+      "id": "UC-EA-088",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-089",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-090",
+      "reason": "더존 테스터 영역 — 테스터 미지정 시 제외 (--owner <테스터 이름> 으로 지정하면 포함)"
+    },
+    {
+      "id": "UC-EA-091",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-092",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-093",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-094",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-095",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-096",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-097",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-098",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-099",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-100",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-101",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-102",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-103",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-104",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-105",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-106",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-107",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-108",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-109",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-110",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-111",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-112",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-113",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-114",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-115",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-116",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-117",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-118",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-119",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-120",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-121",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-122",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-123",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-124",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-125",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-126",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-127",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-128",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-129",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-130",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-131",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-132",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-133",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-134",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-135",
+      "reason": "더존 테스터 영역 — 테스터 미지정 시 제외 (--owner <테스터 이름> 으로 지정하면 포함)"
+    },
+    {
+      "id": "UC-EA-136",
+      "reason": "더존 테스터 영역 — 테스터 미지정 시 제외 (--owner <테스터 이름> 으로 지정하면 포함)"
+    },
+    {
+      "id": "UC-EA-137",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-138",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-139",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-140",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-141",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-142",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-143",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-144",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-145",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-146",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-147",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-148",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-149",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-150",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-151",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-152",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-153",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-154",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-155",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-156",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-157",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-158",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-159",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-160",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-161",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-162",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-163",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-164",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-165",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-166",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-167",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-168",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-169",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-170",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-171",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-172",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-173",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-174",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-175",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-176",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-177",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-178",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-179",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    },
+    {
+      "id": "UC-EA-180",
+      "reason": "데이터 변경 시나리오 (--data-change 로 실행)"
+    }
+  ],
+  "warnings": []
+}

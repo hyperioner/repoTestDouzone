@@ -1,0 +1,459 @@
+{
+  "rounds": [
+    {
+      "id": "R001",
+      "folder": "R001_20261217_1304",
+      "at": "2026-12-17T04:04:38.888Z",
+      "mode": "재수행",
+      "label": "UC단위테스트 조회 22건",
+      "kind": "UC단위테스트",
+      "selected": 22,
+      "pass": 0,
+      "fail": 22,
+      "skip": 0,
+      "defects": 44
+    }
+  ],
+  "cases": {
+    "UC-EA-001": {
+      "title": "결재작성 양식 조회",
+      "file": "UC_단위테스트/01_결재작성/UC-EA-001_결재작성양식조회.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "6d616d534d03",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "6d616d534d03"
+    },
+    "UC-EA-010": {
+      "title": "상신문서 함 확인",
+      "file": "UC_단위테스트/02_상신·보관함/UC-EA-010_상신문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "30041e98e600",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "30041e98e600"
+    },
+    "UC-EA-011": {
+      "title": "임시보관문서 함 확인",
+      "file": "UC_단위테스트/02_상신·보관함/UC-EA-011_임시보관문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "aab67e8f04fe",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "aab67e8f04fe"
+    },
+    "UC-EA-012": {
+      "title": "수신상신문서 함 확인",
+      "file": "UC_단위테스트/02_상신·보관함/UC-EA-012_수신상신문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "3e5ae7bb5f7a",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "3e5ae7bb5f7a"
+    },
+    "UC-EA-013": {
+      "title": "회람요청문서 함 확인",
+      "file": "UC_단위테스트/02_상신·보관함/UC-EA-013_회람요청문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "1ce49e744300",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "1ce49e744300"
+    },
+    "UC-EA-014": {
+      "title": "공문발송문서 함 확인",
+      "file": "UC_단위테스트/02_상신·보관함/UC-EA-014_공문발송문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "c7d03dacad0a",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "c7d03dacad0a"
+    },
+    "UC-EA-015": {
+      "title": "예결함 확인",
+      "file": "UC_단위테스트/03_결재분류함/UC-EA-015_예결함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "f8bd7ddf2b8f",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "f8bd7ddf2b8f"
+    },
+    "UC-EA-016": {
+      "title": "후결함 확인",
+      "file": "UC_단위테스트/03_결재분류함/UC-EA-016_후결함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "71d433dd8733",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "71d433dd8733"
+    },
+    "UC-EA-017": {
+      "title": "반려함 확인",
+      "file": "UC_단위테스트/03_결재분류함/UC-EA-017_반려함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "1a1643242124",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "1a1643242124"
+    },
+    "UC-EA-018": {
+      "title": "보류함 확인",
+      "file": "UC_단위테스트/03_결재분류함/UC-EA-018_보류함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "c2abac9d44c5",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "c2abac9d44c5"
+    },
+    "UC-EA-019": {
+      "title": "전결함 확인",
+      "file": "UC_단위테스트/03_결재분류함/UC-EA-019_전결함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "da6bee15fd09",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "da6bee15fd09"
+    },
+    "UC-EA-020": {
+      "title": "시행확인문서 함 확인",
+      "file": "UC_단위테스트/03_결재분류함/UC-EA-020_시행확인문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "bf62fcdb5e78",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "bf62fcdb5e78"
+    },
+    "UC-EA-021": {
+      "title": "미결문서 함 확인",
+      "file": "UC_단위테스트/04_결재수신함/UC-EA-021_미결문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "e0957288b89d",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "e0957288b89d"
+    },
+    "UC-EA-022": {
+      "title": "기결문서 함 확인",
+      "file": "UC_단위테스트/04_결재수신함/UC-EA-022_기결문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "247838be6e2e",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "247838be6e2e"
+    },
+    "UC-EA-023": {
+      "title": "기결문서(진행) 함 확인",
+      "file": "UC_단위테스트/04_결재수신함/UC-EA-023_기결문서_진행함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "8b446a3b3c54",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "8b446a3b3c54"
+    },
+    "UC-EA-024": {
+      "title": "기결문서(종결) 함 확인",
+      "file": "UC_단위테스트/04_결재수신함/UC-EA-024_기결문서_종결함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "13eb97a85b63",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "13eb97a85b63"
+    },
+    "UC-EA-025": {
+      "title": "수신참조문서 함 확인",
+      "file": "UC_단위테스트/04_결재수신함/UC-EA-025_수신참조문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "3cf194a3ab6c",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "3cf194a3ab6c"
+    },
+    "UC-EA-026": {
+      "title": "수신문서 함 확인",
+      "file": "UC_단위테스트/04_결재수신함/UC-EA-026_수신문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "613c968334b7",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "613c968334b7"
+    },
+    "UC-EA-027": {
+      "title": "시행문서 함 확인",
+      "file": "UC_단위테스트/04_결재수신함/UC-EA-027_시행문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "d376c9d92098",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "d376c9d92098"
+    },
+    "UC-EA-028": {
+      "title": "전체결재문서 함 확인",
+      "file": "UC_단위테스트/04_결재수신함/UC-EA-028_전체결재문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "79f65ab469cd",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "79f65ab469cd"
+    },
+    "UC-EA-029": {
+      "title": "이전문서 함 확인",
+      "file": "UC_단위테스트/05_이전문서함/UC-EA-029_이전문서함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "8c3f8649907c",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "8c3f8649907c"
+    },
+    "UC-EA-030": {
+      "title": "중요문서함 함 확인",
+      "file": "UC_단위테스트/06_중요문서함/UC-EA-030_중요문서함함확인.md",
+      "history": [
+        {
+          "round": "R001",
+          "at": "2026-12-17T04:04:38.888Z",
+          "version": "1.0",
+          "hash": "b869cad3ad35",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R001_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R001",
+      "version": "1.0",
+      "hash": "b869cad3ad35"
+    }
+  }
+}
