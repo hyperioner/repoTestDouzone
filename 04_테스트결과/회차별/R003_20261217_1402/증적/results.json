@@ -1,0 +1,529 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "playwright.config.ts"
+    ],
+    "configFile": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\playwright.config.ts",
+    "rootDir": "D:/workplace/개발/TestDouzone/03_테스트수행/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/workplace/개발/TestDouzone/03_테스트수행/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-1920",
+        "name": "chromium-1920",
+        "testDir": "D:/workplace/개발/TestDouzone/03_테스트수행/tests",
+        "testIgnore": [
+          "/selftest/"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium-1920",
+        "testDir": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests",
+        "snapshotDir": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests",
+        "testIgnore": {},
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 180000,
+        "use": {
+          "baseURL": "https://azalea-dev.intermico.com",
+          "storageState": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\config\\.auth\\state.json",
+          "headless": true,
+          "locale": "ko-KR",
+          "timezoneId": "Asia/Seoul",
+          "viewport": {
+            "width": 1920,
+            "height": 1080
+          },
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 15000,
+          "navigationTimeout": 30000,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": "chromium-1920"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "D:\\workplace\\개발\\TestDouzone\\04_테스트결과\\회차별\\R003_20261217_1402\\증적\\html-report",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "D:\\workplace\\개발\\TestDouzone\\04_테스트결과\\회차별\\R003_20261217_1402\\증적\\results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "scenarios.spec.ts",
+      "file": "scenarios.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "UC-EA-025 수신참조문서 함 확인",
+          "ok": false,
+          "tags": [
+            "uc-unit"
+          ],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "case",
+                  "description": "UC-EA-025",
+                  "location": {
+                    "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                    "line": 32,
+                    "column": 3
+                  }
+                },
+                {
+                  "type": "screen",
+                  "description": "SCR-34 수신참조문서",
+                  "location": {
+                    "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                    "line": 32,
+                    "column": 3
+                  }
+                },
+                {
+                  "type": "priority",
+                  "description": "Medium",
+                  "location": {
+                    "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                    "line": 32,
+                    "column": 3
+                  }
+                },
+                {
+                  "type": "std_items",
+                  "description": "",
+                  "location": {
+                    "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                    "line": 32,
+                    "column": 3
+                  }
+                },
+                {
+                  "type": "version",
+                  "description": "1.0",
+                  "location": {
+                    "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                    "line": 32,
+                    "column": 3
+                  }
+                },
+                {
+                  "type": "hash",
+                  "description": "3cf194a3ab6c",
+                  "location": {
+                    "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                    "line": 32,
+                    "column": 3
+                  }
+                },
+                {
+                  "type": "file",
+                  "description": "D:\\workplace\\개발\\TestDouzone\\02_테스트시나리오\\UC_단위테스트\\04_결재수신함\\UC-EA-025_수신참조문서함확인.md",
+                  "location": {
+                    "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                    "line": 32,
+                    "column": 3
+                  }
+                },
+                {
+                  "type": "step",
+                  "description": "1|PASS|6497|"
+                },
+                {
+                  "type": "step",
+                  "description": "2|PASS|15001|"
+                },
+                {
+                  "type": "step",
+                  "description": "3|PASS|293|"
+                },
+                {
+                  "type": "step",
+                  "description": "4|PASS|369|"
+                },
+                {
+                  "type": "step",
+                  "description": "5|PASS|482|"
+                },
+                {
+                  "type": "step",
+                  "description": "6|PASS|249|"
+                },
+                {
+                  "type": "step",
+                  "description": "7|MANUAL|0|"
+                },
+                {
+                  "type": "observe",
+                  "description": "8|콘솔 관찰 2건 (브라우저 알림·리소스 로드 실패 — 화면 오류 표시 없음): Permissions policy violation: unload is not allowed in this document. | Failed to load resource: the server responded with a status of 404 (Not Found)"
+                },
+                {
+                  "type": "step",
+                  "description": "8|FAIL|698|화면 스크립트 오류 2건: pageerror: Cannot read properties of null (reading 'refreshCount') | pageerror: Cannot read properties of null (reading 'refreshCount')"
+                },
+                {
+                  "type": "std",
+                  "description": "-|FAIL|8"
+                },
+                {
+                  "type": "defect",
+                  "description": "{\"std\":\"-\",\"step\":8,\"action\":\"noConsoleErrors\",\"desc\":\"\",\"message\":\"화면 스크립트 오류 2건: pageerror: Cannot read properties of null (reading 'refreshCount') | pageerror: Cannot read properties of null (reading 'refreshCount')\",\"screenshot\":\"D:\\\\workplace\\\\개발\\\\TestDouzone\\\\03_테스트수행\\\\test-results\\\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\\\defect-step8.png\",\"url\":\"https://azalea-dev.intermico.com/UB/UB\"}"
+                },
+                {
+                  "type": "observe",
+                  "description": "9|서버 응답 관찰 1건 (백그라운드 4xx — 화면 오류 표시 없음): 404 GET xhr https://azalea-dev.intermico.com/gw/derp/checkUser.do?userid=…&comcode=4200&_=…"
+                },
+                {
+                  "type": "step",
+                  "description": "9|PASS|463|"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "chromium-1920",
+              "projectName": "chromium-1920",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 28143,
+                  "error": {
+                    "message": "Error: 결함 1건\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"[-] step 8 noConsoleErrors: 화면 스크립트 오류 2건: pageerror: Cannot read properties of null (reading 'refreshCount') | pageerror: Cannot read properties of\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: 결함 1건\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"[-] step 8 noConsoleErrors: 화면 스크립트 오류 2건: pageerror: Cannot read properties of null (reading 'refreshCount') | pageerror: Cannot read properties of\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at ScenarioRunner.run (D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\src\\runner.ts:119:136)\n    at D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts:55:5",
+                    "location": {
+                      "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\src\\runner.ts",
+                      "column": 136,
+                      "line": 119
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39m..\\src\\runner.ts:119\n\n \u001b[90m 117 |\u001b[39m     \u001b[36mif\u001b[39m (fs\u001b[33m.\u001b[39mexistsSync(finalShot)) \u001b[36mawait\u001b[39m \u001b[36mthis\u001b[39m\u001b[33m.\u001b[39minfo\u001b[33m.\u001b[39mattach(\u001b[32m'evidence-final.png'\u001b[39m\u001b[33m,\u001b[39m { path\u001b[33m:\u001b[39m finalShot\u001b[33m,\u001b[39m contentType\u001b[33m:\u001b[39m \u001b[32m'image/png'\u001b[39m })\u001b[33m.\u001b[39mcatch(() \u001b[33m=>\u001b[39m {})\u001b[33m;\u001b[39m\n \u001b[90m 118 |\u001b[39m     \u001b[36mwhile\u001b[39m (\u001b[36mthis\u001b[39m\u001b[33m.\u001b[39mpages\u001b[33m.\u001b[39mlength \u001b[33m>\u001b[39m \u001b[35m1\u001b[39m) \u001b[36mawait\u001b[39m \u001b[36mthis\u001b[39m\u001b[33m.\u001b[39mpages\u001b[33m.\u001b[39mpop()\u001b[33m!\u001b[39m\u001b[33m.\u001b[39mclose()\u001b[33m.\u001b[39mcatch(() \u001b[33m=>\u001b[39m {})\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 119 |\u001b[39m     expect(\u001b[36mthis\u001b[39m\u001b[33m.\u001b[39mdefects\u001b[33m.\u001b[39mmap((d) \u001b[33m=>\u001b[39m \u001b[32m`[${d.std}] step ${d.step} ${d.action}: ${d.message.slice(0, 120)}`\u001b[39m)\u001b[33m,\u001b[39m \u001b[32m`결함 ${this.defects.length}건`\u001b[39m)\u001b[33m.\u001b[39mtoEqual([])\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                                                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 120 |\u001b[39m   }\n \u001b[90m 121 |\u001b[39m\n \u001b[90m 122 |\u001b[39m   \u001b[36mprivate\u001b[39m \u001b[36masync\u001b[39m exec(st\u001b[33m:\u001b[39m \u001b[33mStep\u001b[39m) {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\src\\runner.ts",
+                        "column": 136,
+                        "line": 119
+                      },
+                      "message": "Error: 결함 1건\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"[-] step 8 noConsoleErrors: 화면 스크립트 오류 2건: pageerror: Cannot read properties of null (reading 'refreshCount') | pageerror: Cannot read properties of\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n   at ..\\src\\runner.ts:119\n\n  117 |     if (fs.existsSync(finalShot)) await this.info.attach('evidence-final.png', { path: finalShot, contentType: 'image/png' }).catch(() => {});\n  118 |     while (this.pages.length > 1) await this.pages.pop()!.close().catch(() => {});\n> 119 |     expect(this.defects.map((d) => `[${d.std}] step ${d.step} ${d.action}: ${d.message.slice(0, 120)}`), `결함 ${this.defects.length}건`).toEqual([]);\n      |                                                                                                                                        ^\n  120 |   }\n  121 |\n  122 |   private async exec(st: Step) {\n    at ScenarioRunner.run (D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\src\\runner.ts:119:136)\n    at D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts:55:5"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "01. goto ${EA_URL} — 로그인된 상태로 전자결재 화면에 접속한다",
+                      "duration": 6498
+                    },
+                    {
+                      "title": "02. waitFor .ofMenuLnb — 좌측 전자결재 메뉴가 표시될 때까지 기다린다",
+                      "duration": 15001
+                    },
+                    {
+                      "title": "03. clickText 닫기 — 공지 팝업이 뜨면 [닫기]를 누른다",
+                      "duration": 293
+                    },
+                    {
+                      "title": "04. click .ofMenuLnb :text-is(\"수신참조문서\") — 좌측 메뉴 '수신참조문서' 를 누른다",
+                      "duration": 369
+                    },
+                    {
+                      "title": "05. expectText .titleDivUnit .title — 화면 제목을 확인한다",
+                      "duration": 482
+                    },
+                    {
+                      "title": "06. screenshot",
+                      "duration": 249
+                    },
+                    {
+                      "title": "07. manual — [시트 1] 수신참조문서 함의 전자결재 문서가 정상적으로 조회 되고 클릭 했을 경우 정상적으로 팝업되어 표시 되는지 확인 한다.",
+                      "duration": 0
+                    },
+                    {
+                      "title": "08. noConsoleErrors",
+                      "duration": 877
+                    },
+                    {
+                      "title": "09. noFailedResponses",
+                      "duration": 463
+                    }
+                  ],
+                  "startTime": "2026-12-17T05:02:59.602Z",
+                  "annotations": [
+                    {
+                      "type": "case",
+                      "description": "UC-EA-025",
+                      "location": {
+                        "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                        "line": 32,
+                        "column": 3
+                      }
+                    },
+                    {
+                      "type": "screen",
+                      "description": "SCR-34 수신참조문서",
+                      "location": {
+                        "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                        "line": 32,
+                        "column": 3
+                      }
+                    },
+                    {
+                      "type": "priority",
+                      "description": "Medium",
+                      "location": {
+                        "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                        "line": 32,
+                        "column": 3
+                      }
+                    },
+                    {
+                      "type": "std_items",
+                      "description": "",
+                      "location": {
+                        "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                        "line": 32,
+                        "column": 3
+                      }
+                    },
+                    {
+                      "type": "version",
+                      "description": "1.0",
+                      "location": {
+                        "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                        "line": 32,
+                        "column": 3
+                      }
+                    },
+                    {
+                      "type": "hash",
+                      "description": "3cf194a3ab6c",
+                      "location": {
+                        "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                        "line": 32,
+                        "column": 3
+                      }
+                    },
+                    {
+                      "type": "file",
+                      "description": "D:\\workplace\\개발\\TestDouzone\\02_테스트시나리오\\UC_단위테스트\\04_결재수신함\\UC-EA-025_수신참조문서함확인.md",
+                      "location": {
+                        "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\tests\\scenarios.spec.ts",
+                        "line": 32,
+                        "column": 3
+                      }
+                    },
+                    {
+                      "type": "step",
+                      "description": "1|PASS|6497|"
+                    },
+                    {
+                      "type": "step",
+                      "description": "2|PASS|15001|"
+                    },
+                    {
+                      "type": "step",
+                      "description": "3|PASS|293|"
+                    },
+                    {
+                      "type": "step",
+                      "description": "4|PASS|369|"
+                    },
+                    {
+                      "type": "step",
+                      "description": "5|PASS|482|"
+                    },
+                    {
+                      "type": "step",
+                      "description": "6|PASS|249|"
+                    },
+                    {
+                      "type": "step",
+                      "description": "7|MANUAL|0|"
+                    },
+                    {
+                      "type": "observe",
+                      "description": "8|콘솔 관찰 2건 (브라우저 알림·리소스 로드 실패 — 화면 오류 표시 없음): Permissions policy violation: unload is not allowed in this document. | Failed to load resource: the server responded with a status of 404 (Not Found)"
+                    },
+                    {
+                      "type": "step",
+                      "description": "8|FAIL|698|화면 스크립트 오류 2건: pageerror: Cannot read properties of null (reading 'refreshCount') | pageerror: Cannot read properties of null (reading 'refreshCount')"
+                    },
+                    {
+                      "type": "std",
+                      "description": "-|FAIL|8"
+                    },
+                    {
+                      "type": "defect",
+                      "description": "{\"std\":\"-\",\"step\":8,\"action\":\"noConsoleErrors\",\"desc\":\"\",\"message\":\"화면 스크립트 오류 2건: pageerror: Cannot read properties of null (reading 'refreshCount') | pageerror: Cannot read properties of null (reading 'refreshCount')\",\"screenshot\":\"D:\\\\workplace\\\\개발\\\\TestDouzone\\\\03_테스트수행\\\\test-results\\\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\\\defect-step8.png\",\"url\":\"https://azalea-dev.intermico.com/UB/UB\"}"
+                    },
+                    {
+                      "type": "observe",
+                      "description": "9|서버 응답 관찰 1건 (백그라운드 4xx — 화면 오류 표시 없음): 404 GET xhr https://azalea-dev.intermico.com/gw/derp/checkUser.do?userid=…&comcode=4200&_=…"
+                    },
+                    {
+                      "type": "step",
+                      "description": "9|PASS|463|"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "UC_수신참조문서",
+                      "contentType": "image/png",
+                      "path": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\attachments\\UC-수신참조문서-d3f37ecd61b9a4c4a686ad0bccea3a8c6ccb0e28.png"
+                    },
+                    {
+                      "name": "evidence-step8-console.png",
+                      "contentType": "image/png",
+                      "path": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\attachments\\evidence-step8-console-png-b20f89af7e2bda144af08361c43468dab33ef34d.png"
+                    },
+                    {
+                      "name": "defect-step8.png",
+                      "contentType": "image/png",
+                      "path": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\attachments\\defect-step8-png-86d27d0d113b995f50e4c1389ef96d51b78f3085.png"
+                    },
+                    {
+                      "name": "evidence-step9-network.png",
+                      "contentType": "image/png",
+                      "path": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\attachments\\evidence-step9-network-png-1c8db6722a16fa282dbedf12002bc6d597ddbaa9.png"
+                    },
+                    {
+                      "name": "evidence-final.png",
+                      "contentType": "image/png",
+                      "path": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\attachments\\evidence-final-png-1f492d38cbdf36ff226e878997ed570835aee3a0.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\video.webm"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\video-2.webm"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\video-1.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\test-results\\scenarios-UC-EA-025-수신참조문서-함-확인-chromium-1920\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\workplace\\개발\\TestDouzone\\03_테스트수행\\src\\runner.ts",
+                    "column": 136,
+                    "line": 119
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "228c869e2a0e583b8177-af4f99b30a1794e7fade",
+          "file": "scenarios.spec.ts",
+          "line": 32,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-17T05:02:55.376Z",
+    "duration": 36564.576,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

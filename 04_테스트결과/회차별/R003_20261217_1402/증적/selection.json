@@ -1,0 +1,20 @@
+{
+  "rc": {
+    "id": "R003",
+    "folder": "R003_20261217_1402",
+    "at": "2026-12-17T05:02:44.927Z",
+    "mode": "지정",
+    "label": "UC-EA-025 단건 재확인(로딩 지연 여부)",
+    "durationMs": 0,
+    "pwVersion": "",
+    "cmd": "npm run round -- --cases UC-EA-025 --label UC-EA-025 단건 재확인(로딩 지연 여부)"
+  },
+  "run": [
+    {
+      "id": "UC-EA-025",
+      "reason": "지정 실행"
+    }
+  ],
+  "excluded": [],
+  "warnings": []
+}

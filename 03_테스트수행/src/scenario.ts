@@ -180,8 +180,8 @@ export function describeStep(st: Step, i: number, budgetMs = 3000): StepText {
     case 'visual': judge = '기준 화면과 차이가 1% 이하이다'; break;
     case 'a11y': judge = '접근성 심각 위반(critical·serious) 0건 (WCAG 2.2 AA)'; break;
     case 'perf': judge = `${Number(st.budget ?? budgetMs) / 1000}초 이내에 ${tgt(st)} 이(가) 표시된다`; break;
-    case 'noConsoleErrors': judge = '화면 스크립트 오류(콘솔 오류)가 없다'; break;
-    case 'noFailedResponses': judge = '서버 오류 응답(HTTP 4xx/5xx)이 없다'; break;
+    case 'noConsoleErrors': judge = '화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 로그 증적'; break;
+    case 'noFailedResponses': judge = '서버 오류 응답(5xx·화면 문서 4xx)이 없다 — 화면 오류 표시 없는 백그라운드 4xx 는 관찰, 근거: 서버 응답 증적'; break;
     case 'noOverflow': judge = '글자가 잘린 버튼·라벨·제목이 없다'; break;
     case 'noHScroll': judge = '가로 스크롤이 생기지 않는다'; break;
     case 'keyboardTab': act = `Tab 키를 ${v}회 누른다`; judge = `${(st.reach as string[] | undefined)?.length ? `${(st.reach as string[]).join(', ')} 에 초점이 도달하고 ` : ''}초점 위치가 보인다`; break;

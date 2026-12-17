@@ -16,6 +16,8 @@ export interface CaseResult {
   shots: { name: string; path: string }[];
   /** 랜덤 배정된 테스트 계정 역할 (예: "기안자=hailey, 결재자1=jsp") */
   roles: string;
+  /** 결함은 아니지만 판정 단계에서 관찰한 내용 (단계 번호 · 내용) — 콘솔 브라우저 알림·백그라운드 4xx 등 */
+  observations: { step: number; msg: string }[];
 }
 
 type Ann = { type: string; description?: string };
@@ -50,6 +52,7 @@ export function parseResults(jsonPath: string): { cases: CaseResult[]; startTime
           errors: (r.errors ?? []).map((e: any) => String(e.message ?? '').replace(/\u001b\[\d+m/g, '').split('\n')[0]),
           stdResults: all('std').map((d) => { const [id, res, step] = d.split('|'); return { id, pass: res === 'PASS', step: Number(step) }; }),
           roles: get('roles'),
+          observations: all('observe').map((d) => { const [no, ...m] = d.split('|'); return { step: Number(no), msg: m.join('|') }; }),
           shots: (r.attachments ?? []).filter((a: any) => a.contentType === 'image/png' && a.path && fs.existsSync(a.path))
             .map((a: any) => ({ name: String(a.name).replace(/\.png$/i, ''), path: String(a.path) })),
         });

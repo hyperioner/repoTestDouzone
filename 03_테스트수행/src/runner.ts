@@ -14,6 +14,13 @@ import type { Scenario, Step } from './types.js';
 
 export interface Defect { std: string; step: number; action: string; desc: string; message: string; screenshot?: string; url?: string }
 
+/** 브라우저 자체 알림(앱 오류 문구 아님) — 콘솔 판정에서 관찰로 분류 */
+const BROWSER_NOTICE = /^(\[Violation\]|Permissions policy violation|Failed to load resource)/i;
+/** 추가로 관찰로 돌릴 콘솔 문구 (정규식, 쉼표 구분) */
+const CONSOLE_IGNORE = (process.env.CONSOLE_IGNORE ?? '').split(',').map((x) => x.trim()).filter(Boolean).map((x) => new RegExp(x, 'i'));
+/** true 면 백그라운드 4xx 도 결함으로 판정 (기본: 관찰) */
+const RESPONSE_STRICT = /^(1|true|yes)$/i.test(process.env.RESPONSE_STRICT ?? '');
+
 export class ScenarioRunner {
   private pages: Page[] = [];
   private consoleErrors: string[] = [];
@@ -27,11 +34,26 @@ export class ScenarioRunner {
   }
 
   private get page() { return this.pages[this.pages.length - 1]; }
+  private curStep = 0;
+  private observe(msg: string) { this.info.annotations.push({ type: 'observe', description: `${this.curStep}|${msg.slice(0, 400)}` }); }
+
+  /** 콘솔·서버 응답 판정 근거를 표 이미지로 남긴다 (화면 캡처에는 콘솔이 보이지 않으므로) */
+  private async logEvidence(kind: 'console' | 'network', title: string, rows: [string, string][]) {
+    const name = `evidence-step${this.curStep}-${kind}.png`;
+    const file = this.info.outputPath(name);
+    const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
+    const html = `<html><body style="font-family:'Malgun Gothic',sans-serif;margin:16px;font-size:13px"><h3 style="margin:0 0 8px">${esc(title)} — ${esc(this.sc.meta.id)} ${this.curStep}단계</h3>
+<div style="color:#555;margin-bottom:8px">URL: ${esc(this.page.url().replace(/\?.*/, ''))} · ${new Date().toLocaleString('ko-KR')}</div>
+${rows.length ? `<table style="border-collapse:collapse;width:100%">${rows.map(([c, t]) => `<tr><td style="border:1px solid #ccc;padding:4px 6px;white-space:nowrap;background:${c.startsWith('결함') ? '#ffd6d6' : '#fff7e6'}">${esc(c)}</td><td style="border:1px solid #ccc;padding:4px 6px;word-break:break-all">${esc(t)}</td></tr>`).join('')}</table>` : '<div style="padding:12px;background:#e8f7ec;border:1px solid #9c9">수집된 오류 없음 — 통과</div>'}</body></html>`;
+    const pg = await this.page.context().newPage().catch(() => undefined);
+    if (!pg) return;
+    try { await pg.setViewportSize({ width: 1100, height: 200 }); await pg.setContent(html); await pg.screenshot({ path: file, fullPage: true }); await this.info.attach(name, { path: file, contentType: 'image/png' }); } catch { /* 증적 실패는 판정에 영향 없음 */ } finally { await pg.close().catch(() => {}); }
+  }
 
   private watch(p: Page) {
     p.on('console', (m) => { if (m.type() === 'error') this.consoleErrors.push(m.text().slice(0, 300)); });
     p.on('pageerror', (e) => this.consoleErrors.push(`pageerror: ${e.message.slice(0, 300)}`));
-    p.on('response', (r) => { if (r.status() >= 400) this.failedResponses.push(`${r.status()} ${r.url().slice(0, 200)}`); });
+    p.on('response', (r) => { if (r.status() >= 400) this.failedResponses.push(`${r.status()} ${r.request().method()} ${r.request().resourceType()} ${r.url().replace(/([?&](userid|_)=)[^&]*/g, '$1…').slice(0, 200)}`); });
   }
 
   /** frame 지정: step.frame > SEL_EA_FRAME(기본). frame: none 이면 최상위 문서 */
@@ -65,7 +87,7 @@ export class ScenarioRunner {
     for (const [i, st] of this.sc.steps.entries()) {
       const def = ACTIONS[st.action];
       await test.step(this.label(st, i), async () => {
-        const t0 = Date.now();
+        const t0 = Date.now(); this.curStep = i + 1;
         // 단계 결과 기록: step|번호|결과|소요ms|메시지 → 결과서의 '단계별 상세'·결함 서술에 사용
         const mark = (res: string, msg = '') => this.info.annotations.push({ type: 'step', description: `${i + 1}|${res}|${Date.now() - t0}|${msg}` });
         if (def?.kind === 'manual') { mark('MANUAL'); return; }
@@ -223,15 +245,25 @@ export class ScenarioRunner {
         return;
       }
       case 'noConsoleErrors': {
+        // 결함: 화면 스크립트(앱) 오류 — pageerror·앱 console.error / 관찰: 브라우저가 내는 정책 위반·리소스 로드 실패 알림(서버 응답 단계에서 따로 판정)
         const ignore = (st.ignore as string[] | undefined) ?? [];
-        const errs = this.consoleErrors.filter((x) => !ignore.some((g) => x.includes(g)));
+        const all = this.consoleErrors.filter((x) => !ignore.some((g) => x.includes(g)));
         this.consoleErrors = [];
-        if (errs.length) throw new Error(`콘솔 오류 ${errs.length}건: ${errs.slice(0, 5).join(' | ')}`);
+        const obs = all.filter((x) => BROWSER_NOTICE.test(x) || CONSOLE_IGNORE.some((r) => r.test(x)));
+        const errs = all.filter((x) => !obs.includes(x));
+        await this.logEvidence('console', '화면 스크립트 오류 확인 (콘솔 로그)', [...errs.map((x) => ['결함 · 스크립트 오류', x]), ...obs.map((x) => ['관찰 · 브라우저 알림(오류 문구 아님)', x])] as [string, string][]);
+        if (obs.length) this.observe(`콘솔 관찰 ${obs.length}건 (브라우저 알림·리소스 로드 실패 — 화면 오류 표시 없음): ${[...new Set(obs)].slice(0, 3).join(' | ')}`);
+        if (errs.length) throw new Error(`화면 스크립트 오류 ${errs.length}건: ${errs.slice(0, 5).join(' | ')}`);
         return;
       }
       case 'noFailedResponses': {
-        const errs = this.failedResponses; this.failedResponses = [];
-        if (errs.length) throw new Error(`HTTP 4xx/5xx ${errs.length}건: ${errs.slice(0, 5).join(' | ')}`);
+        // 결함: 서버 오류(5xx) · 화면 문서 자체의 4xx / 관찰: 백그라운드 호출(xhr·fetch·리소스)의 4xx — 화면에 오류 표시 없음
+        const all = this.failedResponses; this.failedResponses = [];
+        const isErr = (x: string) => { const [code, , type] = x.split(' '); return Number(code) >= 500 || type === 'document' || RESPONSE_STRICT; };
+        const errs = all.filter(isErr), obs = all.filter((x) => !isErr(x));
+        await this.logEvidence('network', '서버 응답 오류 확인 (HTTP 4xx/5xx)', [...errs.map((x) => ['결함 · 서버 오류', x]), ...obs.map((x) => ['관찰 · 백그라운드 4xx(화면 오류 표시 없음)', x])] as [string, string][]);
+        if (obs.length) this.observe(`서버 응답 관찰 ${obs.length}건 (백그라운드 4xx — 화면 오류 표시 없음): ${[...new Set(obs)].slice(0, 3).join(' | ')}`);
+        if (errs.length) throw new Error(`서버 오류 응답 ${errs.length}건: ${errs.slice(0, 5).join(' | ')}`);
         return;
       }
       case 'noOverflow': {

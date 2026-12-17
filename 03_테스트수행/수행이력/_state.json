@@ -12,6 +12,31 @@
       "fail": 22,
       "skip": 0,
       "defects": 44
+    },
+    {
+      "id": "R002",
+      "folder": "R002_20261217_1340",
+      "at": "2026-12-17T04:40:27.698Z",
+      "mode": "재결함테스트",
+      "label": "R001 결함 재테스트 — 콘솔·서버 응답 판정 기준 보완",
+      "kind": "UC단위테스트",
+      "selected": 22,
+      "pass": 1,
+      "fail": 21,
+      "skip": 0,
+      "defects": 21
+    },
+    {
+      "id": "R003",
+      "folder": "R003_20261217_1402",
+      "at": "2026-12-17T05:02:44.927Z",
+      "mode": "지정",
+      "label": "UC-EA-025 단건 재확인(로딩 지연 여부)",
+      "selected": 1,
+      "pass": 0,
+      "fail": 1,
+      "skip": 0,
+      "defects": 1
     }
   ],
   "cases": {
@@ -28,10 +53,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "6d616d534d03",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "6d616d534d03"
     },
@@ -48,10 +83,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "30041e98e600",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "30041e98e600"
     },
@@ -68,10 +113,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "aab67e8f04fe",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "aab67e8f04fe"
     },
@@ -88,10 +143,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "3e5ae7bb5f7a",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "3e5ae7bb5f7a"
     },
@@ -108,10 +173,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "1ce49e744300",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "1ce49e744300"
     },
@@ -128,10 +203,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "c7d03dacad0a",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "c7d03dacad0a"
     },
@@ -148,10 +233,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "f8bd7ddf2b8f",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "f8bd7ddf2b8f"
     },
@@ -168,10 +263,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "71d433dd8733",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "71d433dd8733"
     },
@@ -188,10 +293,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "1a1643242124",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "1a1643242124"
     },
@@ -208,10 +323,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "c2abac9d44c5",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "c2abac9d44c5"
     },
@@ -228,10 +353,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "da6bee15fd09",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "da6bee15fd09"
     },
@@ -248,10 +383,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "bf62fcdb5e78",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "bf62fcdb5e78"
     },
@@ -268,10 +413,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "e0957288b89d",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "e0957288b89d"
     },
@@ -288,10 +443,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "247838be6e2e",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "247838be6e2e"
     },
@@ -308,10 +473,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "8b446a3b3c54",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "8b446a3b3c54"
     },
@@ -328,10 +503,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "13eb97a85b63",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "13eb97a85b63"
     },
@@ -348,10 +533,30 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "3cf194a3ab6c",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R003",
+          "at": "2026-12-17T05:02:44.927Z",
+          "version": "1.0",
+          "hash": "3cf194a3ab6c",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R003_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R003",
       "version": "1.0",
       "hash": "3cf194a3ab6c"
     },
@@ -368,10 +573,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "613c968334b7",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "613c968334b7"
     },
@@ -388,10 +603,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "d376c9d92098",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "d376c9d92098"
     },
@@ -408,12 +633,23 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "79f65ab469cd",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R002_성공분석.md",
+          "perf": []
         }
       ],
-      "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastResult": "PASS",
+      "lastRound": "R002",
       "version": "1.0",
-      "hash": "79f65ab469cd"
+      "hash": "79f65ab469cd",
+      "passedHash": "79f65ab469cd"
     },
     "UC-EA-029": {
       "title": "이전문서 함 확인",
@@ -428,10 +664,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "8c3f8649907c",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "8c3f8649907c"
     },
@@ -448,10 +694,20 @@
           "defects": 2,
           "doc": "R001_결함보고서.md",
           "perf": []
+        },
+        {
+          "round": "R002",
+          "at": "2026-12-17T04:40:27.698Z",
+          "version": "1.0",
+          "hash": "b869cad3ad35",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R002_결함보고서.md",
+          "perf": []
         }
       ],
       "lastResult": "FAIL",
-      "lastRound": "R001",
+      "lastRound": "R002",
       "version": "1.0",
       "hash": "b869cad3ad35"
     }

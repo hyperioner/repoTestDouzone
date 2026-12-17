@@ -78,7 +78,7 @@ function writeScenarioResult(dir: string, rc: RoundCtx, r: HubRound['results'][n
     shots.push({ name: s.name, file: dst });
   }
   if (!shots.length && fs.existsSync(imgDir)) for (const f of fs.readdirSync(imgDir).filter((x) => x.endsWith('.png'))) shots.push({ name: f.replace(/\.png$/, ''), file: path.join(imgDir, f) }); // 재생성 시 기존 증적 유지
-  const shotLabel = (n: string) => (n === 'evidence-final' ? '종료 시점 화면' : /^defect-step(\d+)/.test(n) ? `결함 발생 화면 (${n.match(/\d+/)![0]}단계)` : n.replace(/^(TS|BT)-EA-\d{3}_?/, '') || '화면');
+  const shotLabel = (n: string) => (n === 'evidence-final' ? '종료 시점 화면' : /^defect-step(\d+)/.test(n) ? `결함 발생 화면 (${n.match(/\d+/)![0]}단계)` : /^evidence-step(\d+)-console/.test(n) ? `콘솔 로그 증적 (${n.match(/\d+/)![0]}단계 · 화면 스크립트 오류 판정)` : /^evidence-step(\d+)-network/.test(n) ? `서버 응답 증적 (${n.match(/\d+/)![0]}단계 · HTTP 4xx/5xx 판정)` : n.replace(/^(TS|BT|UC)-EA-\d{3}_?/, '') || '화면');
   const fail = cr.steps.filter((s) => s.status === 'FAIL').map((s) => s.no);
   const stopAt = cr.status === 'FAIL' && cr.steps.length < sc.steps.length ? cr.steps.length : undefined;
   const flow = stepsFlow(sc, { failAt: fail, stopAt });
@@ -86,7 +86,8 @@ function writeScenarioResult(dir: string, rc: RoundCtx, r: HubRound['results'][n
   const stepRows = sc.steps.map((st, i) => {
     const d = describeStep(st, i);
     const res = cr.steps.find((x) => x.no === i + 1);
-    return `| ${i + 1} | ${esc(d.kind === 'check' ? '확인' : d.kind === 'manual' ? '수동' : '동작')} | ${esc(d.act)} | ${esc(d.input) || '-'} | ${esc(d.expect) || '-'} | ${res ? STEP_ICON[res.status] ?? res.status : STEP_ICON.NOT_RUN} |`;
+    const ob = (cr.observations ?? []).filter((o) => o.step === i + 1);
+    return `| ${i + 1} | ${esc(d.kind === 'check' ? '확인' : d.kind === 'manual' ? '수동' : '동작')} | ${esc(d.act)} | ${esc(d.input) || '-'} | ${esc(d.expect) || '-'} | ${res ? STEP_ICON[res.status] ?? res.status : STEP_ICON.NOT_RUN}${ob.length ? ' · 👁 관찰' : ''} |`;
   });
   const first = shots.find((s) => /^defect-step/.test(s.name)) ?? shots.find((s) => s.name === 'evidence-final') ?? shots[0];
   const fm = ['---', `title: ${rc.id} · ${sc.meta.title}`, `type: 시나리오결과`, `round: ${rc.id}`, sc.meta.process ? `process: [${sc.meta.process}]` : '', `scenario: [${sc.meta.id}]`,
@@ -113,6 +114,13 @@ ${mine.length ? `## 결함 내용
 | 심각도 | 단계 | 무엇이 잘못되었나 | 기대 결과 |
 |---|---|---|---|
 ${mine.map((d) => { const st = sc.steps[d.d.step - 1]; const t = st ? describeStep(st, d.d.step - 1) : undefined; return `| ${d.sev} | ${d.d.step} | ${esc(t?.act || d.d.desc || d.d.action)} 단계에서 기대와 다르게 동작 | ${esc(t?.expect || '-')} |`; }).join('\n')}
+
+` : ''}${(cr.observations ?? []).length ? `## 관찰 사항 (결함 아님)
+| 단계 | 내용 |
+|---|---|
+${cr.observations.map((o) => `| ${o.step} | ${esc(o.msg)} |`).join('\n')}
+
+> 화면 스크립트 오류·서버 오류 판정: 앱 스크립트 오류(pageerror·앱 console.error)와 서버 5xx·화면 문서 4xx 만 결함입니다. 브라우저 알림(정책 위반·리소스 로드 실패)과 화면에 오류가 표시되지 않는 백그라운드 4xx 는 관찰로 기록하고, 근거는 아래 '콘솔 로그 증적'·'서버 응답 증적' 이미지에 있습니다.
 
 ` : ''}## 수행한 시나리오 (단계별 결과)
 | No | 구분 | 사용자 행동 | 입력 데이터 | 기대 결과 | 결과 |
@@ -355,7 +363,7 @@ ${reports.map((r) => `- ${r}`).join('\n')}
 function writeUcResult(dir: string, rc: RoundCtx, ucs: HubRound['results'], link: (id: string, label: string) => string) {
   const rows = [...ucs].sort((a, b) => (a.sc.meta.uc?.no ?? 0) - (b.sc.meta.uc?.no ?? 0));
   const status = (s: string) => (s === 'PASS' ? 'Pass' : s === 'FAIL' ? 'Fail' : 'Skip');
-  const errText = (r: HubRound['results'][number]) => r.cr.defects.map((d) => `${d.step}단계 ${d.desc || d.action}: ${d.message}`).join(' / ');
+  const errText = (r: HubRound['results'][number]) => [...r.cr.defects.map((d) => `${d.step}단계 ${d.desc || d.action}: ${d.message}`), ...(r.cr.observations ?? []).map((o) => `[관찰·결함 아님] ${o.step}단계 ${o.msg.slice(0, 120)}`)].join(' / ');
   const manual = (r: HubRound['results'][number]) => r.cr.steps.filter((s) => s.status === 'MANUAL').length;
   const day = fmt(rc.at).slice(0, 10);
   const l1s = [...new Set(rows.map((r) => r.sc.meta.uc?.l1 ?? '-'))];

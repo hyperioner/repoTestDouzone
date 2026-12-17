@@ -1,0 +1,101 @@
+---
+title: R002 · 중요문서함 함 확인
+type: 시나리오결과
+round: R002
+process: [BP07]
+scenario: [UC-EA-030]
+screen: [SCR-52]
+related: [../00_R002_총괄보고서.md, ../03_UC단위테스트결과.md]
+updated: 2026-12-17
+---
+# R002 · 중요문서함 함 확인
+
+## 수행 흐름
+```mermaid
+flowchart TD
+  S(["시작: 담당자 (회차에서 사용자가 지정) · 로그인 상태"])
+  N1["1. 로그인된 상태로 전자결재 화면에 접속한다"]
+  S --> N1
+  N2["2. 좌측 전자결재 메뉴가 표시될 때까지 기다린다"]
+  N1 --> N2
+  N3["3. 공지 팝업이 뜨면 [닫기]를 누른다"]
+  N2 --> N3
+  N4["4. 좌측 메뉴 '중요문서함' 를 누른다"]
+  N3 --> N4
+  N5["5. 화면을 캡처한다 (증적)"]
+  N4 --> N5
+  N6[/"6. [시트 1] 중요문서함 함의 전자결재 문서가 정상적으로 조회 되고 클릭 했을 경우 정상적으로 팝업되어 "/]
+  N5 --> N6
+  N7{{"7. 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 "}}
+  N6 --> N7
+  N8{{"8. 서버 오류 응답(5xx·화면 문서 4xx)이 없다 — 화면 오류 표시 없는 백그라운드 4xx 는 관찰,"}}
+  N7 --> N8
+  E(["종료"])
+  N8 --> E
+  classDef fail fill:#ffd6d6,stroke:#c00,color:#900;
+  classDef chk fill:#eef6ff,stroke:#4a7;
+  class N8 chk;
+  class N7 fail;
+```
+
+![결함 발생 화면 (7단계)](../../../../IMG/UC%EB%8B%A8%EC%9C%84%ED%85%8C%EC%8A%A4%ED%8A%B8/R002/UC-EA-030/defect-step7.png)
+
+## 결과 요약
+| 항목 | 내용 |
+|---|---|
+| 결과 | **❌ 결함** |
+| 테스트 유형 | UC단위테스트 · - · 문서 검색·보관 조회 |
+| 테스트 계정 (랜덤 배정) | - |
+| 대상 화면 | 중요문서함 |
+| 사용자 | 담당자 (회차에서 사용자가 지정) |
+| 수행 일시 | 2026-12-17 13:40 (소요 51.1초) |
+| 결함 | 1건 |
+
+## 결함 내용
+| 심각도 | 단계 | 무엇이 잘못되었나 | 기대 결과 |
+|---|---|---|---|
+| 하 | 7 | 화면 스크립트 오류를 확인한다 단계에서 기대와 다르게 동작 | 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 로그 증적 |
+
+## 관찰 사항 (결함 아님)
+| 단계 | 내용 |
+|---|---|
+| 7 | 콘솔 관찰 2건 (브라우저 알림·리소스 로드 실패 — 화면 오류 표시 없음): Permissions policy violation: unload is not allowed in this document. \| Failed to load resource: the server responded with a status of 404 (Not Found) |
+| 8 | 서버 응답 관찰 1건 (백그라운드 4xx — 화면 오류 표시 없음): 404 GET xhr https://azalea-dev.intermico.com/gw/derp/checkUser.do?userid=…&comcode=4200&_=… |
+
+> 화면 스크립트 오류·서버 오류 판정: 앱 스크립트 오류(pageerror·앱 console.error)와 서버 5xx·화면 문서 4xx 만 결함입니다. 브라우저 알림(정책 위반·리소스 로드 실패)과 화면에 오류가 표시되지 않는 백그라운드 4xx 는 관찰로 기록하고, 근거는 아래 '콘솔 로그 증적'·'서버 응답 증적' 이미지에 있습니다.
+
+## 수행한 시나리오 (단계별 결과)
+| No | 구분 | 사용자 행동 | 입력 데이터 | 기대 결과 | 결과 |
+|---|---|---|---|---|---|
+| 1 | 동작 | 로그인된 상태로 전자결재 화면에 접속한다 | - | 전자결재 화면(결재 HOME)이 열린다 | ✅ |
+| 2 | 동작 | 좌측 전자결재 메뉴가 표시될 때까지 기다린다 | - | 요소가 표시된다 | ✅ |
+| 3 | 동작 | 공지 팝업이 뜨면 [닫기]를 누른다 | - | 공지 팝업이 닫힌다 (없으면 건너뜀) | ✅ |
+| 4 | 동작 | 좌측 메뉴 '중요문서함' 를 누른다 | - | '중요문서함' 화면으로 이동한다 | ✅ |
+| 5 | 동작 | 화면을 캡처한다 (증적) | - | - | ✅ |
+| 6 | 수동 | [시트 1] 중요문서함 함의 전자결재 문서가 정상적으로 조회 되고 클릭 했을 경우 정상적으로 팝업되어 표시 되는지 확인 한다. | - | 시트 기대값대로 동작한다 (담당자 판정) | 🧑 수동 |
+| 7 | 확인 | 화면 스크립트 오류를 확인한다 | - | 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 로그 증적 | ❌ · 👁 관찰 |
+| 8 | 확인 | 서버 응답 오류를 확인한다 | - | 서버 오류 응답(5xx·화면 문서 4xx)이 없다 — 화면 오류 표시 없는 백그라운드 4xx 는 관찰, 근거: 서버 응답 증적 | ✅ · 👁 관찰 |
+
+## 화면 증적
+![UC_중요문서함](../../../../IMG/UC%EB%8B%A8%EC%9C%84%ED%85%8C%EC%8A%A4%ED%8A%B8/R002/UC-EA-030/UC_%EC%A4%91%EC%9A%94%EB%AC%B8%EC%84%9C%ED%95%A8.png)
+
+![콘솔 로그 증적 (7단계 · 화면 스크립트 오류 판정)](../../../../IMG/UC%EB%8B%A8%EC%9C%84%ED%85%8C%EC%8A%A4%ED%8A%B8/R002/UC-EA-030/evidence-step7-console.png)
+
+![결함 발생 화면 (7단계)](../../../../IMG/UC%EB%8B%A8%EC%9C%84%ED%85%8C%EC%8A%A4%ED%8A%B8/R002/UC-EA-030/defect-step7.png)
+
+![서버 응답 증적 (8단계 · HTTP 4xx/5xx 판정)](../../../../IMG/UC%EB%8B%A8%EC%9C%84%ED%85%8C%EC%8A%A4%ED%8A%B8/R002/UC-EA-030/evidence-step8-network.png)
+
+![종료 시점 화면](../../../../IMG/UC%EB%8B%A8%EC%9C%84%ED%85%8C%EC%8A%A4%ED%8A%B8/R002/UC-EA-030/evidence-final.png)
+
+![screenshot](../../../../IMG/UC%EB%8B%A8%EC%9C%84%ED%85%8C%EC%8A%A4%ED%8A%B8/R002/UC-EA-030/screenshot.png)
+
+<!-- MD-ONLY -->
+## 세부 정보 (MD 전용)
+| 항목 | 값 |
+|---|---|
+| 시나리오 ID | UC-EA-030 (v1.0, hash b869cad3ad35) |
+| 시나리오 파일 | [UC-EA-030_중요문서함함확인.md](../../../../../02_%ED%85%8C%EC%8A%A4%ED%8A%B8%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4/UC_%EB%8B%A8%EC%9C%84%ED%85%8C%EC%8A%A4%ED%8A%B8/06_%EC%A4%91%EC%9A%94%EB%AC%B8%EC%84%9C%ED%95%A8/UC-EA-030_%EC%A4%91%EC%9A%94%EB%AC%B8%EC%84%9C%ED%95%A8%ED%95%A8%ED%99%95%EC%9D%B8.md) |
+| 케이스별 문서 | [R002_결함보고서.md](../../../../../04_%ED%85%8C%EC%8A%A4%ED%8A%B8%EA%B2%B0%EA%B3%BC/%EC%BC%80%EC%9D%B4%EC%8A%A4%EB%B3%84/UC-EA-030_%EC%A4%91%EC%9A%94%EB%AC%B8%EC%84%9C%ED%95%A8%ED%95%A8%ED%99%95%EC%9D%B8/R002_%EA%B2%B0%ED%95%A8%EB%B3%B4%EA%B3%A0%EC%84%9C.md) |
+| 증적 폴더 | IMG/UC단위테스트/R002/UC-EA-030/ |
+| DEF-R002-021 | [-] step 7 noConsoleErrors — 화면 스크립트 오류 2건: pageerror: Cannot read properties of null (reading 'refreshCount') \| pageerror: Cannot read properties of null (reading 'refreshCount') (URL: https://azalea-dev.intermico.com/UB/UB) |
+<!-- /MD-ONLY -->
