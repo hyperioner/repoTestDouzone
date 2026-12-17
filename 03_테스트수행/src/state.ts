@@ -11,7 +11,7 @@ import type { Scenario } from './types.js';
 
 export interface CaseHistory { round: string; at: string; version: string; hash: string; result: 'PASS' | 'FAIL' | 'SKIP'; defects: number; doc: string; perf?: { target: string; ms: number }[] }
 export interface CaseState { title: string; file: string; lastResult?: 'PASS' | 'FAIL' | 'SKIP'; lastRound?: string; version?: string; hash?: string; passedHash?: string; history: CaseHistory[] }
-export interface RoundInfo { id: string; folder: string; at: string; mode: '재수행' | '전수' | '지정'; label: string; selected: number; pass: number; fail: number; skip: number; defects: number }
+export interface RoundInfo { id: string; folder: string; at: string; mode: '재수행' | '전수' | '지정' | '미수행' | '재결함테스트'; label: string; selected: number; pass: number; fail: number; skip: number; defects: number }
 export interface State { rounds: RoundInfo[]; cases: Record<string, CaseState> }
 
 const file = () => path.join(PATHS.runHistory, '_state.json');
@@ -29,7 +29,7 @@ export function nextRoundId(s: State): string {
 export interface Pick { sc: Scenario; reason: string }
 export interface Selection { run: Pick[]; excluded: Pick[]; warnings: string[] }
 
-export function selectCases(list: Scenario[], st: State, opt: { all: boolean; cases: string[]; allowDataChange: boolean }): Selection {
+export function selectCases(list: Scenario[], st: State, opt: { all: boolean; cases: string[]; allowDataChange: boolean; pending?: boolean; retest?: boolean; kind?: 'UIUX' | '업무테스트' }): Selection {
   const run: Pick[] = [], excluded: Pick[] = [], warnings: string[] = [];
   for (const sc of list) {
     const id = sc.meta.id;
@@ -40,10 +40,15 @@ export function selectCases(list: Scenario[], st: State, opt: { all: boolean; ca
     const errs = validateScenario(sc);
     if (errs.length) { excluded.push({ sc, reason: `형식 오류: ${errs[0]}` }); continue; }
     if (opt.cases.length && !opt.cases.includes(id)) continue;
+    if (opt.kind && (id.startsWith('BT-') ? '업무테스트' : 'UIUX') !== opt.kind) continue;
+    if (opt.retest && cs?.lastResult !== 'FAIL') continue;   // 재결함테스트: 직전 실패 케이스만
+    if (opt.pending && cs?.lastResult && cs.lastResult !== 'SKIP') continue; // 미수행: 한 번도 수행되지 않은 케이스만
     if (sc.meta.type === '수동') { excluded.push({ sc, reason: '수동 평가 대상 (평가자 수행)' }); continue; }
     if (sc.meta.status === 'draft' || hasTbd(sc)) { excluded.push({ sc, reason: '셀렉터 미확정 (draft)' }); continue; }
     if (sc.meta.data_change && !opt.allowDataChange) { excluded.push({ sc, reason: '데이터 변경 시나리오 (--data-change 로 실행)' }); continue; }
     if (opt.cases.length) { run.push({ sc, reason: '지정 실행' }); continue; }
+    if (opt.retest) { run.push({ sc, reason: `재결함테스트 (${cs?.lastRound} 실패)` }); continue; }
+    if (opt.pending) { run.push({ sc, reason: '미수행 케이스' }); continue; }
     if (opt.all) { run.push({ sc, reason: cs ? '전수' : '전수(신규)' }); continue; }
     if (!cs || !cs.lastResult || cs.lastResult === 'SKIP') run.push({ sc, reason: '신규' });
     else if (cs.lastResult === 'FAIL') run.push({ sc, reason: `재수행 (${cs.lastRound} 실패)` });

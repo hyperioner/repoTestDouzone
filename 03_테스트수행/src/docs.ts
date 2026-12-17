@@ -411,7 +411,7 @@ export function writeRunRecord(rc: RoundCtx, sel: Selection, results: { sc: Scen
 |---|---|
 | 회차 | ${rc.id} |
 | 수행 일시 | ${fmt(rc.at)} (소요 ${(rc.durationMs / 1000).toFixed(1)}초) |
-| 수행 방식 | ${rc.mode} ${rc.mode === '재수행' ? '(신규·실패·변경 케이스만)' : rc.mode === '전수' ? '(성공 케이스 포함 전체)' : '(지정 케이스)'} |
+| 수행 방식 | ${rc.mode} ${MODE_DESC[rc.mode] ?? ''} |
 | 수행 사유 | ${esc(rc.label) || '-'} |
 | 수행자 | ${process.env.RUN_BY || '에이전트'} |
 | 명령 | \`${cmd}\` |
@@ -440,6 +440,8 @@ ${sel.warnings.length ? sel.warnings.map((w) => `- ⚠️ ${w}`).join('\n') : '-
 `);
 }
 
+export const MODE_DESC: Record<string, string> = { 재수행: '(신규·실패·변경 케이스만)', 전수: '(성공 케이스 포함 전체)', 지정: '(지정 케이스)', 미수행: '(한 번도 수행하지 않은 케이스만)', 재결함테스트: '(직전 실패 케이스만 — 결함 조치 확인)' };
+
 export function writeRunIndex(st: State) {
   ensureDir(PATHS.runHistory);
   fs.writeFileSync(path.join(PATHS.runHistory, 'README.md'), `# 수행이력
@@ -465,24 +467,30 @@ export function readStdNames(): Map<string, string> {
 export function writeCatalog(list: Scenario[], st: State) {
   const root = PATHS.catalogDir;
   ensureDir(root);
-  const areaOf = (s: Scenario) => (s.meta.area ?? path.basename(path.dirname(s.file))).charAt(0);
-  const areas = [...new Set(list.map(areaOf))].sort();
-  for (const s of list) { const a = s.meta.area ?? path.basename(path.dirname(s.file)); const m = a.match(/^[A-Z]_(.+)$/); if (m && !AREA_NAMES[a.charAt(0)]) AREA_NAMES[a.charAt(0)] = m[1].replace(/_/g, ' '); }
+  // UI/UX 시나리오는 영역 문자(A~H), 업무테스트(BT-EA)는 업무프로세스(BP01~)로 묶는다
+  const areaOf = (s: Scenario) => (s.meta.id.startsWith('BT-') ? (s.meta.process ?? 'BP') : (s.meta.area ?? path.basename(path.dirname(s.file))).charAt(0));
+  const areas = [...new Set(list.map(areaOf))].sort((a, b) => (a.startsWith('BP') === b.startsWith('BP') ? a.localeCompare(b) : a.startsWith('BP') ? 1 : -1));
+  for (const s of list) {
+    const a = s.meta.area ?? path.basename(path.dirname(s.file));
+    const bp = a.match(/^(BP\d{2})_(.+)$/);
+    if (bp) { if (!AREA_NAMES[bp[1]]) AREA_NAMES[bp[1]] = `업무테스트 · ${bp[2].replace(/_/g, ' ')}`; continue; }
+    const m = a.match(/^[A-Z]_(.+)$/); if (m && !AREA_NAMES[a.charAt(0)]) AREA_NAMES[a.charAt(0)] = m[1].replace(/_/g, ' ');
+  }
   const stdNames = readStdNames();
   const res = (id: string) => { const c = st.cases[id]; return c?.lastResult ? `${c.lastResult === 'PASS' ? '✅' : c.lastResult === 'FAIL' ? '❌' : '⏭'} ${c.lastRound}` : '미수행'; };
   const cnt = (f: (s: Scenario) => boolean) => list.filter(f).length;
 
-  const mind = ['```mermaid', 'mindmap', '  root((전자결재 UI/UX))'];
+  const mind = ['```mermaid', 'mindmap', '  root((전자결재 테스트))'];
   for (const a of areas) {
     mind.push(`    ${a}[${a} ${AREA_NAMES[a] ?? ''}]`);
-    for (const s of list.filter((x) => areaOf(x) === a)) mind.push(`      ${s.meta.id.slice(3)}(${s.meta.title.replace(/[()[\]{}]/g, ' ').slice(0, 24)})`);
+    for (const s of list.filter((x) => areaOf(x) === a)) mind.push(`      ${s.meta.id.replace(/-/g, '')}(${s.meta.id.slice(0, 2)}${s.meta.id.slice(-3)} ${s.meta.title.replace(/[()[\]{}]/g, ' ').slice(0, 22)})`);
   }
   mind.push('```');
 
   const tables = areas.map((a) => `### ${a}. ${AREA_NAMES[a] ?? ''}
 | ID | 케이스 | 사용자 | 유형 | 우선순위 | 표준항목 | 상태 | 버전 | 최근 결과 |
 |---|---|---|---|---|---|---|---|---|
-${list.filter((x) => areaOf(x) === a).map((s) => `| [${s.meta.id}](${rel(root, s.file)}) | ${esc(s.meta.title)} | ${s.meta.actor ?? '-'} | ${s.meta.type ?? '자동'}${s.meta.data_change ? ' ⚠️데이터변경' : ''} | ${s.meta.priority ?? '-'} | ${(s.meta.std_items ?? []).join(', ')} | ${s.meta.status ?? 'ready'} | v${ver(s.meta.version)} | ${res(s.meta.id)} |`).join('\n')}`).join('\n\n');
+${list.filter((x) => areaOf(x) === a).map((s) => `| [${s.meta.id}](${rel(root, s.file)}) | ${s.meta.case_type ? `[${s.meta.case_type}] ` : ''}${esc(s.meta.title)} | ${s.meta.actor ?? '-'} | ${s.meta.type ?? '자동'}${s.meta.data_change ? ' ⚠️데이터변경' : ''} | ${s.meta.priority ?? '-'} | ${(s.meta.std_items ?? []).join(', ')} | ${s.meta.status ?? 'ready'} | v${ver(s.meta.version)} | ${res(s.meta.id)} |`).join('\n')}`).join('\n\n');
 
   const cover = [...stdNames.entries()].map(([id, name]) => {
     const cs = list.filter((s) => (s.meta.std_items ?? []).includes(id)).map((s) => s.meta.id);

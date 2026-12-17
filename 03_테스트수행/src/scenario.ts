@@ -52,6 +52,10 @@ export const ACTIONS: Record<string, { kind: 'action' | 'check' | 'manual'; need
 export const ver = (v: unknown) => (v === undefined || v === null || v === '' ? '1.0' : typeof v === 'number' && Number.isInteger(v) ? v.toFixed(1) : String(v));
 
 export const STD_RE = /^UX-(L|N|F|P|A|C|H|E)-\d{2}$/;
+/** 시나리오 ID: TS-EA-NNN = UI/UX 테스트, BT-EA-NNN = 업무(프로세스) 테스트 */
+export const ID_RE = /^(TS|BT)-EA-\d{3}$/;
+/** 시나리오 유형: 업무테스트 | UI/UX */
+export const kindOf = (id: string) => (id.startsWith('BT-') ? '업무테스트' : 'UIUX');
 const TBD_RE = /^TBD/i;
 
 export function parseScenario(file: string): Scenario {
@@ -73,11 +77,15 @@ export function validateScenario(s: Scenario): string[] {
   const errs: string[] = [];
   const f = path.basename(s.file);
   const m = s.meta ?? ({} as Scenario['meta']);
-  if (!m.id || !/^TS-EA-\d{3}$/.test(m.id)) errs.push(`${f}: id 는 TS-EA-NNN 형식이어야 합니다 (현재: ${m.id})`);
+  if (!m.id || !ID_RE.test(m.id)) errs.push(`${f}: id 는 TS-EA-NNN(UI/UX) 또는 BT-EA-NNN(업무테스트) 형식이어야 합니다 (현재: ${m.id})`);
   if (!m.title) errs.push(`${f}: title 누락`);
   if (m.priority && !['High', 'Medium', 'Low'].includes(m.priority)) errs.push(`${f}: priority 는 High|Medium|Low`);
   if (m.type && !['자동', '반자동', '수동'].includes(m.type)) errs.push(`${f}: type 은 자동|반자동|수동`);
   if (m.status && !['draft', 'ready'].includes(m.status)) errs.push(`${f}: status 는 draft|ready`);
+  if (m.id?.startsWith('BT-')) {
+    if (!m.process || !/^BP\d{2}$/.test(m.process)) errs.push(`${f}: 업무테스트는 process(BPNN) 가 필요합니다`);
+    if (!m.case_type || !['정상', '예외', '고의오류'].includes(m.case_type)) errs.push(`${f}: 업무테스트는 case_type(정상|예외|고의오류) 이 필요합니다`);
+  }
   for (const id of m.std_items ?? []) if (!STD_RE.test(id)) errs.push(`${f}: std_items 의 ${id} 가 표준항목 ID 형식이 아닙니다`);
   if (!s.steps.length) errs.push(`${f}: steps 가 비어 있습니다`);
   s.steps.forEach((st, i) => {
@@ -100,7 +108,7 @@ export function listScenarioFiles(dir: string): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) { if (!e.name.startsWith('_')) out.push(...listScenarioFiles(p)); }
-    else if (/^TS-EA-\d{3}.*\.md$/.test(e.name)) out.push(p);
+    else if (/^(TS|BT)-EA-\d{3}.*\.md$/.test(e.name)) out.push(p);
   }
   return out.sort();
 }

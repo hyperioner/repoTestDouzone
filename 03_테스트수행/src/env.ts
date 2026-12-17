@@ -30,6 +30,8 @@ export const PATHS = {
   caseResults: path.join(PROJECT_ROOT, '04_테스트결과', '케이스별'),
   /** 출력물: 회차별 테스트보고서 + 케이스별 성공/결함 문서 (전달용) */
   output: path.join(PROJECT_ROOT, '05_출력'),
+  /** 테스트 통합관리 (MD 원본 + 단일 위키 HTML + IMG 증적) */
+  hub: path.join(PROJECT_ROOT, '06_통합관리'),
 };
 
 const e = process.env;
@@ -65,8 +67,10 @@ export function readMeta(): { eaUrl?: string; savedAt?: string } {
 }
 
 /** "${EA_URL}" 같은 환경변수 치환 */
+/** ${NOW}: 실행 시각(yyyyMMddHHmm). 업무테스트 문서 제목을 회차마다 구분하는 데 쓴다 */
+const RUN_TAG = (() => { const d = new Date(); const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}`; })();
 export function interpolate(v: string): string {
-  return v.replace(/\$\{(\w+)\}/g, (_, k) => (k === 'EA_URL' ? ENV.eaUrl : process.env[k] ?? ''));
+  return v.replace(/\$\{(\w+)\}/g, (_, k) => (k === 'EA_URL' ? ENV.eaUrl : k === 'NOW' ? RUN_TAG : process.env[k] ?? ''));
 }
 
 export function ensureDir(p: string) { fs.mkdirSync(p, { recursive: true }); }

@@ -4,12 +4,16 @@
  *   npm run round                         기본: 신규·직전 실패·시나리오 변경 케이스만 (성공 케이스 제외)
  *   npm run round -- --all                전수 테스트 (성공 케이스 포함)
  *   npm run round -- --cases TS-EA-101,TS-EA-202   지정 케이스만
+ *   npm run round -- --pending            미수행: 한 번도 수행하지 않은 케이스만
+ *   npm run round -- --retest             재결함테스트: 직전 회차에서 실패(결함)한 케이스만
+ *   npm run round -- --kind 업무테스트     유형 한정 (UIUX | 업무테스트)
  *   npm run round -- --data-change        데이터 변경 시나리오 포함 (테스트 계정에서만)
  *   npm run round -- --label "결함 조치 재테스트"   회차 사유 기록
  *   npm run round -- --dry                대상 선정 결과만 보기 (실행 안 함)
  *   npm run round -- --config playwright.selftest.config.ts   (셀프테스트용)
  *
- * 수행 후 생성: 수행이력/<회차>/수행기록.md, 04_테스트결과/회차별/<회차>/*, 04_테스트결과/케이스별/<케이스>/*, 00_전체테스트목록.md
+ * 수행 후 생성: 수행이력/<회차>/수행기록.md, 04_테스트결과/회차별/<회차>/*, 04_테스트결과/케이스별/<케이스>/*, 00_전체테스트목록.md,
+ *              05_출력/<회차>/*, 06_통합관리(회차 문서·IMG 증적·현황 갱신 → 통합관리_WIKI.html 재생성)
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,6 +28,7 @@ import {
 } from './docs.js';
 import type { Scenario } from './types.js';
 import { writeOutputPackage } from './output.js';
+import { syncHub } from './hub.js';
 
 const argv = process.argv.slice(2);
 const flag = (k: string) => argv.includes(k);
@@ -38,7 +43,7 @@ export function loadScenarios(): { list: Scenario[]; broken: string[] } {
 }
 
 /** 실행 결과(results.json)로 문서·상태를 만든다. 회차 실행과 문서 재생성(report.ts)이 함께 쓴다 */
-export function finalizeRound(rc: RoundCtx, sel: Selection, list: Scenario[], jsonPath: string, st: State, updateState: boolean, cmd: string) {
+export async function finalizeRound(rc: RoundCtx, sel: Selection, list: Scenario[], jsonPath: string, st: State, updateState: boolean, cmd: string) {
   const parsed = parseResults(jsonPath);
   rc.durationMs = parsed.durationMs; rc.pwVersion = parsed.pwVersion;
   const byId = new Map(list.map((s) => [s.meta.id, s]));
@@ -84,7 +89,9 @@ export function finalizeRound(rc: RoundCtx, sel: Selection, list: Scenario[], js
   for (const r of results) writeCaseHistory(r.sc, st);
   writeCatalog(list, st);
   const outDir = writeOutputPackage(rc, sel, results, defects, st);
-  return { results, defects, outDir };
+  // 06_통합관리: 회차 문서(총괄·UI/UX·업무테스트·시나리오별) + IMG 증적 복사 + 현황 갱신 → 위키 재생성
+  const hub = await syncHub({ round: { rc, sel, results, defects }, list, st });
+  return { results, defects, outDir, hub };
 }
 
 function stamp(d: Date) { const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }
@@ -93,7 +100,10 @@ async function main() {
   const { list, broken } = loadScenarios();
   const st = loadState();
   const cases = (opt('--cases') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-  const sel = selectCases(list, st, { all: flag('--all'), cases, allowDataChange: flag('--data-change') });
+  const kindArg = opt('--kind');
+  const kind = kindArg === 'UIUX' || kindArg === '업무테스트' ? kindArg : undefined;
+  if (kindArg && !kind) { console.error('--kind 는 UIUX | 업무테스트'); process.exit(1); }
+  const sel = selectCases(list, st, { all: flag('--all'), cases, allowDataChange: flag('--data-change'), pending: flag('--pending'), retest: flag('--retest'), kind });
   sel.warnings.push(...broken.map((b) => `파싱 오류: ${b}`));
 
   console.log(`\n[대상 선정] 실행 ${sel.run.length}건 / 제외 ${sel.excluded.length}건`);
@@ -105,7 +115,7 @@ async function main() {
 
   const now = new Date();
   const id = nextRoundId(st);
-  const rc: RoundCtx = { id, folder: `${id}_${stamp(now)}`, at: now.toISOString(), mode: flag('--all') ? '전수' : cases.length ? '지정' : '재수행', label: opt('--label') ?? '', durationMs: 0, pwVersion: '' };
+  const rc: RoundCtx = { id, folder: `${id}_${stamp(now)}`, at: now.toISOString(), mode: flag('--all') ? '전수' : cases.length ? '지정' : flag('--retest') ? '재결함테스트' : flag('--pending') ? '미수행' : '재수행', label: opt('--label') ?? '', durationMs: 0, pwVersion: '' };
   const evidence = path.join(PATHS.roundResults, rc.folder, '증적');
   ensureDir(evidence);
   const jsonPath = path.join(evidence, 'results.json');
@@ -120,10 +130,11 @@ async function main() {
   });
   if (!fs.existsSync(jsonPath)) { console.error('실행 결과(results.json)가 없습니다. Playwright 실행 오류를 확인하세요.'); process.exit(1); }
 
-  const { results, defects, outDir } = finalizeRound(rc, sel, list, jsonPath, st, true, cmd);
+  const { results, defects, outDir, hub } = await finalizeRound(rc, sel, list, jsonPath, st, true, cmd);
   const pass = results.filter((r) => r.cr.status === 'PASS').length, fail = results.filter((r) => r.cr.status === 'FAIL').length;
   console.log(`\n[${rc.id}] 완료: 통과 ${pass} / 실패 ${fail} / 결함 ${defects.length}건`);
   console.log(`  출력보고서: ${path.join(outDir, '테스트보고서.md')}`);
+  console.log(`  통합관리 : ${hub.wiki} (회차 문서 ${hub.roundDir})`);
   console.log(`  결과서   : ${path.join(PATHS.roundResults, rc.folder, '테스트결과서.md')}`);
   console.log(`  수행기록 : ${path.join(PATHS.runHistory, rc.folder, '수행기록.md')}`);
   for (const r of results.filter((x) => x.cr.status === 'FAIL')) console.log(`  결함보고서: ${path.join(caseDir(r.sc), `${rc.id}_결함보고서.md`)}`);

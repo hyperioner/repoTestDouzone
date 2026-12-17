@@ -7,7 +7,7 @@ actor: 기안자
 priority: Medium
 type: 반자동
 status: draft
-version: 1.0
+version: 1.1
 tags: [draft, attach]
 std_items: [UX-E-05, UX-P-02]
 data_change: true
@@ -132,7 +132,7 @@ steps:
     frame: 'none'
     timeout: 30000
   - action: 'upload'
-    target: 'TBD:첨부파일 input[type=file]'
+    target: '#uploadFile'
     frame: 'none'
     value: 'fixtures/첨부_테스트.txt'
     std: 'UX-E-05'
@@ -161,3 +161,4 @@ steps:
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-16 | 신규 | MiCo Group 전자결재 실제 화면(캡처 18장 + 메뉴 탐색 37개 화면) 기반 작성 |
+| 1.1 | 2026-12-17 | 요소 확정 | 첨부 입력 요소(#uploadFile) 확정. 첨부 삭제 버튼(이름 없는 휴지통 아이콘)은 미확정이라 draft 유지 |

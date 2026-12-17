@@ -6,15 +6,15 @@ screen: SCR-04 결재라인 지정(작성 창 내 레이어)
 actor: 기안자
 priority: High
 type: 반자동
-status: draft
-version: 1.0
+status: ready
+version: 1.1
 tags: [draft, approval-line]
 std_items: [UX-E-04, UX-A-17, UX-F-06, UX-N-03]
 data_change: true
 ---
 # TS-EA-104 결재라인 지정(조직도 검색·결재/합의/참조·순서)
 
-> 상태: **draft** — `TBD:` 셀렉터가 남아 있어 자동 실행에서 제외됩니다. 화면에서 요소를 확인해 채운 뒤 `status: ready` 로 바꿉니다.
+> 상태: **ready (검토 대기)** — 2026-12-17 UC화면접근 재탐색으로 요소를 확인했습니다. 사용자 검토 후 회차 실행합니다.
 > ⚠️ **데이터 변경 시나리오** — 테스트 계정 전용, 사용자 승인 후 `npm run round -- --data-change` 로만 실행합니다.
 
 ## 1. 개요
@@ -57,7 +57,7 @@ data_change: true
 | 11 | 🧑 수동 | 검색된 사용자를 체크하고 [결재]를 누른다 | - | 결재 목록에 2행(종류=결재)으로 추가된다 | UX-E-04 |
 | 12 | 🧑 수동 | 결재자 순서를 드래그 없이 바꿔 본다 (버튼·키보드) | - | 드래그 외의 방법으로 순서를 바꿀 수 있다 | UX-A-17 |
 | 13 | 🧑 수동 | '개인결재라인' 탭에서 저장된 결재라인을 불러온다 | - | 자주 쓰는 결재라인을 다시 입력하지 않고 쓸 수 있다 | UX-F-06 |
-| 14 | ▶ 동작 | [X]로 레이어를 닫는다 (저장 안 함) | - | 해당 화면으로 이동한다 | UX-N-03 |
+| 14 | ▶ 동작 | [X]로 레이어를 닫는다 (저장 안 함) | - | 클릭한 기능이 동작한다 | UX-N-03 |
 | 15 | ▶ 동작 | 새 창을 닫는다 | - | 원래 화면으로 돌아간다 | - |
 <!-- /AUTO:STEPS -->
 
@@ -142,7 +142,7 @@ steps:
     frame: 'none'
     timeout: 30000
   - action: 'click'
-    target: 'TBD:결재란(결재/합의 칸) 또는 결재라인 지정 버튼'
+    target: 'td:text-is("결재")'
     frame: 'none'
     std: 'UX-E-04'
     desc: '결재란을 눌러 결재라인 지정 레이어를 연다'
@@ -151,7 +151,7 @@ steps:
     frame: 'none'
     std: 'UX-E-04'
   - action: 'fill'
-    target: 'TBD:조직도 검색어 입력'
+    target: 'input[placeholder="검색어를 입력하세요."]'
     frame: 'none'
     value: '${APPROVER_NAME}'
     std: 'UX-E-04'
@@ -168,8 +168,8 @@ steps:
     desc: '''개인결재라인'' 탭에서 저장된 결재라인을 불러온다'
     expect: '자주 쓰는 결재라인을 다시 입력하지 않고 쓸 수 있다'
     std: 'UX-F-06'
-  - action: 'clickText'
-    target: '×'
+  - action: 'click'
+    target: '[class*="OBTDialog2_dialog_button"] >> visible=true'
     frame: 'none'
     optional: true
     std: 'UX-N-03'
@@ -181,3 +181,4 @@ steps:
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-16 | 신규 | MiCo Group 전자결재 실제 화면(캡처 18장 + 메뉴 탐색 37개 화면) 기반 작성 |
+| 1.1 | 2026-12-17 | 요소 확정 | 재탐색으로 결재라인 지정 여는 위치(결재란 클릭)·조직도 검색창·창 닫기(X) 요소 확정 |

@@ -6,15 +6,15 @@ screen: SCR-05 수신참조 지정(작성 창 내 레이어)
 actor: 기안자
 priority: Medium
 type: 반자동
-status: draft
-version: 1.0
+status: ready
+version: 1.1
 tags: [draft, cc]
 std_items: [UX-E-04, UX-N-03, UX-L-04]
 data_change: true
 ---
 # TS-EA-105 수신참조 지정
 
-> 상태: **draft** — `TBD:` 셀렉터가 남아 있어 자동 실행에서 제외됩니다. 화면에서 요소를 확인해 채운 뒤 `status: ready` 로 바꿉니다.
+> 상태: **ready (검토 대기)** — 2026-12-17 UC화면접근 재탐색으로 요소를 확인했습니다. 사용자 검토 후 회차 실행합니다.
 > ⚠️ **데이터 변경 시나리오** — 테스트 계정 전용, 사용자 승인 후 `npm run round -- --data-change` 로만 실행합니다.
 
 ## 1. 개요
@@ -55,7 +55,7 @@ data_change: true
 | 10 | 🔍 확인 | 빈 목록 안내를 확인한다 | - | 'text=수신참조 정보가 없습니다.' 이(가) 화면에 보인다 | UX-L-04 |
 | 11 | 🧑 수동 | 부서를 체크하고 [참조]를 누른다 | - | 수신참조 목록에 추가된다 | UX-E-04 |
 | 12 | 🧑 수동 | 결재라인 지정 레이어와 버튼·용어·배치를 비교한다 | - | 같은 구성·용어를 쓴다 | UX-L-04 |
-| 13 | ▶ 동작 | [X]로 레이어를 닫는다 | - | 해당 화면으로 이동한다 | UX-N-03 |
+| 13 | ▶ 동작 | [X]로 레이어를 닫는다 | - | 클릭한 기능이 동작한다 | UX-N-03 |
 | 14 | ▶ 동작 | 새 창을 닫는다 | - | 원래 화면으로 돌아간다 | - |
 <!-- /AUTO:STEPS -->
 
@@ -137,7 +137,7 @@ steps:
     frame: 'none'
     timeout: 30000
   - action: 'click'
-    target: 'TBD:수신 및 참조 입력란 오른쪽 조직도 버튼'
+    target: '.eapAutoChips ~ * button'
     frame: 'none'
     std: 'UX-E-04'
     desc: '수신 및 참조 오른쪽 조직도 아이콘을 누른다'
@@ -158,8 +158,8 @@ steps:
     desc: '결재라인 지정 레이어와 버튼·용어·배치를 비교한다'
     expect: '같은 구성·용어를 쓴다'
     std: 'UX-L-04'
-  - action: 'clickText'
-    target: '×'
+  - action: 'click'
+    target: '[class*="OBTDialog2_dialog_button"] >> visible=true'
     frame: 'none'
     optional: true
     std: 'UX-N-03'
@@ -171,3 +171,4 @@ steps:
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-16 | 신규 | MiCo Group 전자결재 실제 화면(캡처 18장 + 메뉴 탐색 37개 화면) 기반 작성 |
+| 1.1 | 2026-12-17 | 요소 확정 | 재탐색으로 수신참조 조직도 아이콘·창 닫기(X) 요소 확정 |

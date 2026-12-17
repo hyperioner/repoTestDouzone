@@ -86,6 +86,10 @@ export class ScenarioRunner {
         }
       });
     }
+    // 증적: 케이스 종료 시점 화면 (통과 케이스도 06_통합관리 에서 화면만으로 결과를 볼 수 있도록)
+    const finalShot = this.info.outputPath('evidence-final.png');
+    await this.page.screenshot({ path: finalShot, fullPage: false }).catch(() => {});
+    if (fs.existsSync(finalShot)) await this.info.attach('evidence-final.png', { path: finalShot, contentType: 'image/png' }).catch(() => {});
     while (this.pages.length > 1) await this.pages.pop()!.close().catch(() => {});
     expect(this.defects.map((d) => `[${d.std}] step ${d.step} ${d.action}: ${d.message.slice(0, 120)}`), `결함 ${this.defects.length}건`).toEqual([]);
   }

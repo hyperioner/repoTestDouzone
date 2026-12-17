@@ -67,6 +67,12 @@ export interface Scenario {
     actor?: string;
     /** 실행 브라우저: 기본 chromium, msedge 지정 시 Edge 로 실행 (UX-C-01) */
     browser?: 'chromium' | 'msedge';
+    /** 업무테스트: 업무프로세스 ID (BP02 …) — 06_통합관리 추적성에 사용 */
+    process?: string;
+    /** 업무테스트: 정상 | 예외 | 고의오류 */
+    case_type?: '정상' | '예외' | '고의오류';
+    /** UI/UX 시나리오 중 이 업무테스트와 함께 보는 케이스 */
+    related?: string[];
   };
   steps: Step[];
 }

@@ -28,6 +28,14 @@ const ok = (name: string, cond: boolean) => checks.push([name, cond]);
 const exists = (...p: string[]) => fs.existsSync(path.join(OUT, ...p));
 const caseDir = (n: string) => fs.readdirSync(path.join(OUT, '04_테스트결과', '케이스별')).find((d) => d.startsWith(n)) ?? '';
 
+// 최소 06_통합관리 (회차 동기화·위키·내보내기 검증용)
+const HUBT = path.join(OUT, '06_통합관리');
+const fm = (t: string, ty: string) => `---\ntitle: ${t}\ntype: ${ty}\nupdated: 2026-01-01\n---\n# ${t}\n\n\`\`\`mermaid\nflowchart LR\n  A --> B\n\`\`\`\n\n`;
+fs.mkdirSync(path.join(HUBT, '1_통합관리'), { recursive: true });
+fs.mkdirSync(path.join(HUBT, '4_테스트수행관리'), { recursive: true });
+fs.writeFileSync(path.join(HUBT, '1_통합관리', '1.1_테스트전체현황.md'), fm('테스트 전체 현황', '보고서') + '<!-- AUTO:STATUS -->\n<!-- /AUTO:STATUS -->\n');
+fs.writeFileSync(path.join(HUBT, '4_테스트수행관리', '4.1_회차목록.md'), fm('회차 목록', '보고서') + '<!-- AUTO:ROUNDS -->\n<!-- /AUTO:ROUNDS -->\n');
+
 // 1회차: 신규 전체
 const o1 = round(['--label', '셀프테스트 1회차']);
 let s = state();
@@ -38,6 +46,14 @@ ok('R001: 형식오류(903) 경고', /파싱 오류/.test(o1));
 const r1 = s.rounds[0]?.folder;
 ok('R001: 회차 문서 3종', ['테스트결과서.md', '성공분석보고서.md', '결함내역서.md'].every((f) => exists('04_테스트결과', '회차별', r1, f)));
 ok('R001: 수행기록', exists('03_테스트수행', '수행이력', r1, '수행기록.md'));
+const hr = path.join(HUBT, '4_테스트수행관리', '회차', r1 ?? '-');
+const hubShots = (id: string) => { const d = path.join(HUBT, 'IMG', 'UIUX', 'R001', id); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith('.png')).length : 0; };
+ok('통합관리: 회차 총괄보고서·UI/UX·업무테스트 결과', ['00_R001_총괄보고서.md', '01_UIUX테스트결과.md', '02_업무테스트결과.md'].every((f) => fs.existsSync(path.join(hr, f))));
+ok('통합관리: 시나리오별 결과 + IMG 증적 복사', fs.existsSync(path.join(hr, '시나리오')) && fs.readdirSync(path.join(hr, '시나리오')).some((f) => f.startsWith('TS-EA-901')) && hubShots('TS-EA-901') > 0 && hubShots('TS-EA-906') > 0);
+const st11 = fs.readFileSync(path.join(HUBT, '1_통합관리', '1.1_테스트전체현황.md'), 'utf8');
+ok('통합관리: 전체 현황·회차 목록 자동 갱신', /\| 1 \| R001/.test(st11) && /R001/.test(fs.readFileSync(path.join(HUBT, '4_테스트수행관리', '4.1_회차목록.md'), 'utf8')));
+const wikiHtml = fs.existsSync(path.join(HUBT, '통합관리_WIKI.html')) ? fs.readFileSync(path.join(HUBT, '통합관리_WIKI.html'), 'utf8') : '';
+ok('통합관리: 위키 HTML(도식 SVG · IMG 상대경로)', /<svg/.test(wikiHtml) && /src="IMG\/UIUX\/R001\//.test(wikiHtml));
 ok('R001: 케이스별 결함보고서(901)', exists('04_테스트결과', '케이스별', caseDir('TS-EA-901'), 'R001_결함보고서.md'));
 ok('R001: 케이스별 성공분석(906)', exists('04_테스트결과', '케이스별', caseDir('TS-EA-906'), 'R001_성공분석.md'));
 const rep = fs.readFileSync(path.join(OUT, '04_테스트결과', '케이스별', caseDir('TS-EA-901'), 'R001_결함보고서.md'), 'utf8');
@@ -85,6 +101,12 @@ ok('탐색: 화면 스모크 시나리오 3건 생성(홈·결재대기·기안�
 const v = spawnSync('npx', ['tsx', 'src/validate-scenarios.ts', path.join(EXP, '02_테스트시나리오')], { cwd: ROOT, env, encoding: 'utf8', shell: process.platform === 'win32' });
 ok('탐색: 생성 시나리오 형식 오류 0건', v.status === 0 && /오류 0건/.test(v.stdout ?? ''));
 ok('탐색: 업무정의서 생성', fs.existsSync(path.join(EXP, '01_테스트계획', '03_업무정의서', 'SCR-EA-001_결재대기.md')));
+
+// 회차내보내기
+const ex = spawnSync('npx', ['tsx', 'src/hub.ts', '--export', 'R001'], { cwd: ROOT, env, encoding: 'utf8', shell: process.platform === 'win32' });
+const exDir = fs.readdirSync(path.join(OUT, '05_출력')).find((d) => /^\d{10}$/.test(d)) ?? '';
+const exHtml = exDir ? path.join(OUT, '05_출력', exDir, '통합관리_WIKI_R001.html') : '';
+ok('회차내보내기: 05_출력/<년월일시>/ 위키 HTML + IMG', ex.status === 0 && !!exHtml && fs.existsSync(exHtml) && fs.existsSync(path.join(OUT, '05_출력', exDir, 'IMG', 'UIUX', 'R001', 'TS-EA-901')));
 
 console.log('\n=== 셀프테스트 판정 ===');
 for (const [n, c] of checks) console.log(`${c ? '✅' : '❌'} ${n}`);

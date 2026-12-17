@@ -10,7 +10,9 @@ Playwright + @axe-core/playwright 기반. 로컬 PC 에서 실행합니다. 설�
 | `npm run explore` | 전자결재 순차 탐색 → 캡처·인벤토리·업무정의서·화면 스모크 시나리오 |
 | `npm run docs` | 시나리오 AUTO 구간(단계표·흐름도) 재생성 + 형식 검사 + 전체 테스트 목록 |
 | `npm run validate` | 형식 검사만 |
-| `npm run round [-- 옵션]` | 회차 실행 (`--all`, `--cases`, `--data-change`, `--label`, `--dry`) |
+| `npm run round [-- 옵션]` | 회차 실행 (`--all`, `--cases`, `--pending` 미수행, `--retest` 재결함테스트, `--kind UIUX\|업무테스트`, `--data-change`, `--label`, `--dry`). 완료 시 06_통합관리 자동 갱신 |
+| `npm run hub [-- --check]` | 06_통합관리 자동 구간 채움 + `통합관리_WIKI.html` 생성 (`--check`: 경고 있으면 실패) |
+| `npm run export -- R001` | 회차내보내기 → `05_출력/<YYYYMMDDHH>/` (위키 HTML + IMG) |
 | `npm run report -- Rxxx` | 회차 결과 문서 재생성 |
 | `npm run typecheck` | TypeScript 검사 |
 | `npm test` | (디버깅용) 회차 관리 없이 Playwright 직접 실행 → `04_테스트결과/_단독실행/` |
@@ -29,6 +31,8 @@ Playwright + @axe-core/playwright 기반. 로컬 PC 에서 실행합니다. 설�
 | `src/state.ts` | 회차 상태·대상 선정 (신규/실패/변경/전수) |
 | `src/round.ts` | 회차 실행 진입점 |
 | `src/results.ts`, `src/docs.ts` | 결과 해석, 결과 문서 생성 (T04·T06·T07·T08) |
+| `src/hub.ts` | 통합관리: 자동 구간(현황·리스크·회차·결함·업무테스트 목록·추적성) 채움, 회차 페이지·IMG 증적 생성, 회차내보내기 |
+| `src/wiki.ts` | MD → SINGLE WIKI HTML (좌 목차 · 중앙 본문 · 우 연관 페이지, 태그, 검색, mermaid 도식 SVG 사전 렌더, 캐시 `.cache/`) |
 | `tests/scenarios.spec.ts` | 시나리오 → Playwright 테스트 |
 | `selftest/` | 모의 화면·셀프테스트 시나리오·판정 스크립트 |
 | `baseline/` | 시각 회귀 기준 이미지 (git 제외) |
@@ -37,3 +41,5 @@ Playwright + @axe-core/playwright 기반. 로컬 PC 에서 실행합니다. 설�
 - 업무 화면이 iframe 안이면 `.env` 의 `SEL_EA_FRAME` 을 설정합니다.
 - 세션이 만료되면 `goto` 단계가 "세션 만료" 로 실패합니다 → `npm run auth` 재실행.
 - 실행은 workers=1 순차입니다 (ERP 세션 1개 공유).
+- MiCo 는 로그인 직후 첫 `/UB/UB` 이동이 다른 업무 화면(연말정산)으로 열리는 경우가 있습니다 → 진입 단계에서 재이동합니다.
+- 위키 도식은 Playwright chromium 으로 SVG 를 미리 그립니다 (처음 1회는 수 초, 이후 캐시).

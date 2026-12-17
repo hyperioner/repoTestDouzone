@@ -24,5 +24,5 @@ const sel: Selection = {
   warnings: saved.warnings ?? [],
 };
 const rc: RoundCtx = { ...(saved.rc as RoundCtx) };
-const { results, defects } = finalizeRound(rc, sel, list, path.join(ev, 'results.json'), st, false, `(재생성) npm run report -- ${round.id}`);
+const { results, defects } = await finalizeRound(rc, sel, list, path.join(ev, 'results.json'), st, false, `(재생성) npm run report -- ${round.id}`);
 console.log(`${round.id} 문서 재생성: 케이스 ${results.length}건, 결함 ${defects.length}건`);
