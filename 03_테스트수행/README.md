@@ -10,7 +10,7 @@ Playwright + @axe-core/playwright 기반. 로컬 PC 에서 실행합니다. 설�
 | `npm run explore` | 전자결재 순차 탐색 → 캡처·인벤토리·업무정의서·화면 스모크 시나리오 |
 | `npm run docs` | 시나리오 AUTO 구간(단계표·흐름도) 재생성 + 형식 검사 + 전체 테스트 목록 |
 | `npm run validate` | 형식 검사만 |
-| `npm run round [-- 옵션]` | 회차 실행 (`--all`, `--cases`, `--pending` 미수행, `--retest` 재결함테스트, `--kind UIUX\|업무테스트`, `--data-change`, `--label`, `--dry`). 완료 시 06_통합관리 자동 갱신 |
+| `npm run round [-- 옵션]` | 회차 실행 (`--all`, `--cases`, `--pending` 미수행, `--retest` 재결함테스트, `--kind UIUX\|업무테스트\|확장테스트`, `--extended` 확장테스트(기본 수행 이후), `--force-extended` 진입 조건 무시, `--data-change`, `--label`, `--dry`). 완료 시 06_통합관리 자동 갱신 |
 | `npm run hub [-- --check]` | 06_통합관리 자동 구간 채움 + `통합관리_WIKI.html` 생성 (`--check`: 경고 있으면 실패) |
 | `npm run export -- R001` | 회차내보내기 → `05_출력/<YYYYMMDDHH>/` (위키 HTML + IMG) |
 | `npm run report -- Rxxx` | 회차 결과 문서 재생성 |
@@ -42,4 +42,6 @@ Playwright + @axe-core/playwright 기반. 로컬 PC 에서 실행합니다. 설�
 - 세션이 만료되면 `goto` 단계가 "세션 만료" 로 실패합니다 → `npm run auth` 재실행.
 - 실행은 workers=1 순차입니다 (ERP 세션 1개 공유).
 - MiCo 는 로그인 직후 첫 `/UB/UB` 이동이 다른 업무 화면(연말정산)으로 열리는 경우가 있습니다 → 진입 단계에서 재이동합니다.
+- 역할 랜덤 배정: 시나리오의 `${DRAFTER}` `${APPROVER1}` `${AGREE1}` `${PARALLEL1}` `${REF1}` `${CC1}` `${RECV1}` `${CIRC1}` `${PROXY1}` (+`_NAME`) 는 `.env` 의 `TEST_ACCOUNTS` 에서 시나리오마다 서로 다른 계정으로 배정됩니다 (`src/env.ts`, `ROLE_SEED` 로 재현). 단계 `loginAs: ${APPROVER1}` 은 창·쿠키를 비우고 그 계정으로 다시 로그인합니다 (`TEST_ACCOUNT_PW`, 비우면 `LOGIN_PW`).
+- 확장테스트(EX-EA)는 `EXT_GATE_BP`(기본 BP02,BP05)의 실행 가능한 업무테스트가 모두 최근 PASS 일 때만 `--extended` 회차 대상이 됩니다 (`src/state.ts` `extendedGate`).
 - 위키 도식은 Playwright chromium 으로 SVG 를 미리 그립니다 (처음 1회는 수 초, 이후 캐시).

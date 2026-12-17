@@ -43,6 +43,7 @@ ok('R001: 901/902/905 FAIL (심어둔 결함)', ['TS-EA-901', 'TS-EA-902', 'TS-E
 ok('R001: 906 PASS', s.cases['TS-EA-906']?.lastResult === 'PASS');
 ok('R001: 수동(907)·draft(908)·데이터변경(904) 제외', !s.cases['TS-EA-907'] && !s.cases['TS-EA-908'] && !s.cases['TS-EA-904'] && /수동 평가 대상/.test(o1) && /셀렉터 미확정/.test(o1) && /데이터 변경/.test(o1));
 ok('R001: 형식오류(903) 경고', /파싱 오류/.test(o1));
+ok('확장테스트: 기본 회차에서 자동 제외', /EX-EA-909[^\n]*확장테스트 \(기본 테스트 완료 후/.test(o1) && !s.cases['EX-EA-909']);
 const r1 = s.rounds[0]?.folder;
 ok('R001: 회차 문서 3종', ['테스트결과서.md', '성공분석보고서.md', '결함내역서.md'].every((f) => exists('04_테스트결과', '회차별', r1, f)));
 ok('R001: 수행기록', exists('03_테스트수행', '수행이력', r1, '수행기록.md'));
@@ -101,6 +102,18 @@ ok('탐색: 화면 스모크 시나리오 3건 생성(홈·결재대기·기안�
 const v = spawnSync('npx', ['tsx', 'src/validate-scenarios.ts', path.join(EXP, '02_테스트시나리오')], { cwd: ROOT, env, encoding: 'utf8', shell: process.platform === 'win32' });
 ok('탐색: 생성 시나리오 형식 오류 0건', v.status === 0 && /오류 0건/.test(v.stdout ?? ''));
 ok('탐색: 업무정의서 생성', fs.existsSync(path.join(EXP, '01_테스트계획', '03_업무정의서', 'SCR-EA-001_결재대기.md')));
+
+// 확장테스트: 진입 조건 미충족 → 제외, --force-extended + 테스트 계정 → 역할 랜덤 배정 기록
+const ox1 = round(['--cases', 'EX-EA-909', '--label', '확장 진입 조건']);
+ok('확장테스트: 진입 조건 미충족 시 제외·경고', /진입 조건 미충족/.test(ox1) && !state().cases['EX-EA-909']);
+const exEnv = { ...env, TEST_ACCOUNTS: 'acc1:가나다,acc2:라마바,acc3:사아자', ROLE_SEED: 'selftest' };
+const rx = spawnSync('npx', ['tsx', 'src/round.ts', '--config', 'playwright.selftest.config.ts', '--cases', 'EX-EA-909', '--force-extended', '--label', '확장 강제'], { cwd: ROOT, env: exEnv, encoding: 'utf8', shell: process.platform === 'win32' });
+const sx = state();
+const rxFolder = sx.rounds.at(-1)?.folder ?? '';
+const exPage = (() => { const d = path.join(HUBT, '4_테스트수행관리', '회차', rxFolder, '시나리오'); const f = fs.existsSync(d) ? fs.readdirSync(d).find((x) => x.startsWith('EX-EA-909')) : ''; return f ? fs.readFileSync(path.join(d, f), 'utf8') : ''; })();
+const roleLine = exPage.match(/테스트 계정 \(랜덤 배정\) \| ([^|]+)\|/)?.[1] ?? '';
+const ids = [...roleLine.matchAll(/=(acc\d)/g)].map((m) => m[1]);
+ok('확장테스트: 강제 실행 PASS + 역할 랜덤 배정 기록(서로 다른 계정)', rx.status === 0 && sx.cases['EX-EA-909']?.lastResult === 'PASS' && ids.length === 2 && ids[0] !== ids[1]);
 
 // 회차내보내기
 const ex = spawnSync('npx', ['tsx', 'src/hub.ts', '--export', 'R001'], { cwd: ROOT, env, encoding: 'utf8', shell: process.platform === 'win32' });

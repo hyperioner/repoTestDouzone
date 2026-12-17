@@ -9,7 +9,7 @@ actor: 기안자
 priority: Medium
 type: 수동
 status: ready
-version: 1.0
+version: 1.1
 tags: [business, bp02]
 related: [TS-EA-104]
 data_change: false
@@ -30,12 +30,12 @@ data_change: false
 | 함께 보는 UI/UX 테스트 | [결재라인 지정(조직도 검색·결재/합의/참조·순서)](../../B_결재작성/TS-EA-104_결재라인지정_조직도검색·결재·합의·참조·순서.md) |
 
 ## 2. 사전조건
-- ${APPROVER_NAME}
+- ${APPROVER1_NAME}
 
 ## 3. 테스트 데이터 (입력 / 출력)
 | 구분 | 항목 | 값 | 비고 |
 |---|---|---|---|
-| 입력 | 결재자 | ${APPROVER_NAME} × 2 | - |
+| 입력 | 결재자 | ${APPROVER1_NAME} × 2 | - |
 | 출력 | 결과 | 중복 방지 안내 | - |
 
 ## 4. 수행 절차 (사용자 관점)
@@ -51,7 +51,7 @@ data_change: false
 | 7 | ▶ 동작 | 작성 창이 다 그려질 때까지 기다린다 | - | 요소가 표시된다 | - |
 | 8 | ▶ 동작 | 결재란(결재 칸)을 누른다 | - | 결재라인 지정 창이 열린다 | - |
 | 9 | 🔍 확인 | 결재라인 지정 창을 확인한다 | - | 'text=결재라인 지정' 이(가) 화면에 보인다 | - |
-| 10 | ▶ 동작 | 'input[placeholder="검색어를 입력하세요."]' 입력란에 값을 입력한다 | ${APPROVER_NAME} | 입력한 값이 입력란에 표시된다 | - |
+| 10 | ▶ 동작 | 'input[placeholder="검색어를 입력하세요."]' 입력란에 값을 입력한다 | ${APPROVER1_NAME} | 입력한 값이 입력란에 표시된다 | - |
 | 11 | ▶ 동작 | 키보드 'Enter' 키를 누른다 | Enter | 키 동작이 수행된다 | - |
 | 12 | 🧑 수동 | 같은 사용자를 [결재]로 두 번 추가한다 | - | 두 번째는 막히고 안내가 보인다 | - |
 | 13 | ▶ 동작 | 화면을 캡처한다 (증적) | - | - | - |
@@ -153,7 +153,7 @@ steps:
   - action: 'fill'
     target: 'input[placeholder="검색어를 입력하세요."]'
     frame: 'none'
-    value: '${APPROVER_NAME}'
+    value: '${APPROVER1_NAME}'
   - action: 'press'
     value: 'Enter'
   - action: 'manual'
@@ -174,3 +174,4 @@ steps:
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-17 | 신규 | 06_통합관리 업무프로세스(BP02) 기반 업무테스트 신설 (UC화면접근 재탐색) |
+| 1.1 | 2026-12-17 | 테스트 계정 확정 | 고정 대상자 변수(APPROVER_NAME 등) → 랜덤 역할 변수(APPROVER1_NAME 등)로 변경 — 테스트 계정 7개에서 실행 시 랜덤 배정 |

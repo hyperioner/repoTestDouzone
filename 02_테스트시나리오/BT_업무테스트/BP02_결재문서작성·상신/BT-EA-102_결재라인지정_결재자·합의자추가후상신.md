@@ -9,7 +9,7 @@ actor: 기안자
 priority: High
 type: 수동
 status: ready
-version: 1.0
+version: 1.1
 tags: [business, bp02]
 related: [TS-EA-104]
 data_change: true
@@ -31,14 +31,14 @@ data_change: true
 | 함께 보는 UI/UX 테스트 | [결재라인 지정(조직도 검색·결재/합의/참조·순서)](../../B_결재작성/TS-EA-104_결재라인지정_조직도검색·결재·합의·참조·순서.md) |
 
 ## 2. 사전조건
-- 결재자 테스트 계정 필요 (${APPROVER_NAME})
+- 결재자: 테스트 계정 7개 중 랜덤 배정 (${APPROVER1_NAME}) — `config/.env` `TEST_ACCOUNTS`
 - 테스트 계정 전용
 
 ## 3. 테스트 데이터 (입력 / 출력)
 | 구분 | 항목 | 값 | 비고 |
 |---|---|---|---|
-| 입력 | 결재자 | ${APPROVER_NAME} (결재) | 사용자 제공 필요 |
-| 입력 | 합의자 | ${AGREE_NAME} (합의) | 선택 |
+| 입력 | 결재자 | ${APPROVER1_NAME} (결재) | 테스트 계정 랜덤 배정 |
+| 입력 | 합의자 | ${AGREE1_NAME} (합의) | 선택 |
 | 출력 | 결재란 | 기안자 → 결재자 순서 표시 | - |
 | 출력 | 결재자 미결문서 | 상신 문서 도착 | - |
 
@@ -56,10 +56,10 @@ data_change: true
 | 8 | ▶ 동작 | 제목을 입력한다 | [BT] 업무테스트 ${NOW} 결재라인 | 입력한 제목이 보인다 | - |
 | 9 | ▶ 동작 | 결재란(결재 칸)을 누른다 | - | 결재라인 지정 창이 열린다 | - |
 | 10 | 🔍 확인 | 결재라인 지정 창을 확인한다 | - | 'text=결재라인 지정' 이(가) 화면에 보인다 | - |
-| 11 | ▶ 동작 | 조직도 검색창에 결재자 이름을 입력한다 | ${APPROVER_NAME} | 입력한 값이 입력란에 표시된다 | - |
+| 11 | ▶ 동작 | 조직도 검색창에 결재자 이름을 입력한다 | ${APPROVER1_NAME} | 입력한 값이 입력란에 표시된다 | - |
 | 12 | ▶ 동작 | Enter 로 검색한다 | Enter | 검색 결과에 결재자가 나온다 | - |
 | 13 | 🧑 수동 | 검색된 결재자를 체크하고 [결재]를 누른 뒤 [저장] | - | 결재 목록 2행(종류=결재)에 추가되고 창이 닫힌다 | - |
-| 14 | 🔍 확인 | 결재란에 결재자 이름이 보이는지 확인한다 | - | 'td:text-is("결재") >> xpath=..' 에 '${APPROVER_NAME}' 문구가 표시된다 | - |
+| 14 | 🔍 확인 | 결재란에 결재자 이름이 보이는지 확인한다 | - | 'td:text-is("결재") >> xpath=..' 에 '${APPROVER1_NAME}' 문구가 표시된다 | - |
 | 15 | ▶ 동작 | 화면을 캡처한다 (증적) | - | - | - |
 | 16 | ▶ 동작 | [상신]을 누른다 | - | 상신 확인 또는 완료 안내가 표시된다 | - |
 | 17 | ▶ 동작 | 확인 창이 뜨면 [확인]을 누른다 | - | 해당 화면으로 이동한다 | - |
@@ -104,7 +104,7 @@ flowchart TD
   N11 --> N12
   N13[/"13. 검색된 결재자를 체크하고 [결재]를 누른 뒤 [저장]"/]
   N12 --> N13
-  N14{{"14. 'td:text-is(#quot;결재#quot;)  xpath=..' 에 '${APPROVER_NAM"}}
+  N14{{"14. 'td:text-is(#quot;결재#quot;)  xpath=..' 에 '${APPROVER1_NA"}}
   N13 --> N14
   N15["15. 화면을 캡처한다 (증적)"]
   N14 --> N15
@@ -176,7 +176,7 @@ steps:
   - action: 'fill'
     target: 'input[placeholder="검색어를 입력하세요."]'
     frame: 'none'
-    value: '${APPROVER_NAME}'
+    value: '${APPROVER1_NAME}'
     desc: '조직도 검색창에 결재자 이름을 입력한다'
   - action: 'press'
     value: 'Enter'
@@ -188,7 +188,7 @@ steps:
   - action: 'expectText'
     target: 'td:text-is("결재") >> xpath=..'
     frame: 'none'
-    value: '${APPROVER_NAME}'
+    value: '${APPROVER1_NAME}'
     desc: '결재란에 결재자 이름이 보이는지 확인한다'
   - action: 'screenshot'
     name: 'BT-EA-102_결재란'
@@ -214,3 +214,4 @@ steps:
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-17 | 신규 | 06_통합관리 업무프로세스(BP02) 기반 업무테스트 신설 (UC화면접근 재탐색) |
+| 1.1 | 2026-12-17 | 테스트 계정 확정 | 고정 대상자 변수(APPROVER_NAME 등) → 랜덤 역할 변수(APPROVER1_NAME 등)로 변경 — 테스트 계정 7개에서 실행 시 랜덤 배정 |

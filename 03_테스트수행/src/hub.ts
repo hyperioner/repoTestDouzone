@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PATHS, ensureDir } from './env.js';
-import { listScenarioFiles, parseScenario, describeStep, stepsFlow, kindOf, hasTbd, ver } from './scenario.js';
+import { listScenarioFiles, parseScenario, describeStep, stepsFlow, kindOf, isBiz, hasTbd, ver } from './scenario.js';
 import { loadState, type Selection, type State } from './state.js';
 import { buildWiki, listHubDocs, readFrontMatter } from './wiki.js';
 import type { Scenario } from './types.js';
@@ -90,7 +90,7 @@ function writeScenarioResult(dir: string, rc: RoundCtx, r: HubRound['results'][n
   });
   const first = shots.find((s) => /^defect-step/.test(s.name)) ?? shots.find((s) => s.name === 'evidence-final') ?? shots[0];
   const fm = ['---', `title: ${rc.id} · ${sc.meta.title}`, `type: 시나리오결과`, `round: ${rc.id}`, sc.meta.process ? `process: [${sc.meta.process}]` : '', `scenario: [${sc.meta.id}]`,
-    sc.meta.screen ? `screen: [${(sc.meta.screen.match(/SCR-\d+/g) ?? []).join(', ')}]` : '', `related: [../00_${rc.id}_총괄보고서.md, ../${kind === '업무테스트' ? '02_업무테스트결과' : '01_UIUX테스트결과'}.md]`, `updated: ${today()}`, '---'].filter(Boolean).join('\n');
+    sc.meta.screen ? `screen: [${(sc.meta.screen.match(/SCR-\d+/g) ?? []).join(', ')}]` : '', `related: [../00_${rc.id}_총괄보고서.md, ../${kind === 'UIUX' ? '01_UIUX테스트결과' : '02_업무테스트결과'}.md]`, `updated: ${today()}`, '---'].filter(Boolean).join('\n');
   const body = `${fm}
 # ${rc.id} · ${sc.meta.title}
 
@@ -102,7 +102,8 @@ ${first ? `![${shotLabel(first.name)}](${rel(path.dirname(file), first.file)})\n
 | 항목 | 내용 |
 |---|---|
 | 결과 | **${RESULT_ICON[cr.status] ?? cr.status}**${cr.skipReason ? ` — ${esc(cr.skipReason)}` : ''} |
-| 테스트 유형 | ${kind === '업무테스트' ? `업무테스트 · ${sc.meta.case_type ?? '-'} · ${esc(bpTitle(sc.meta.process))}` : `UI/UX · ${esc(sc.meta.area?.replace(/^[A-Z]_/, '') ?? '-')}`} |
+| 테스트 유형 | ${kind !== 'UIUX' ? `${kind} · ${sc.meta.case_type ?? '-'} · ${esc(bpTitle(sc.meta.process))}${sc.meta.form ? ` · 양식 ${esc(sc.meta.form)}` : ''}${sc.meta.flow ? ` · 흐름 ${esc(sc.meta.flow)}` : ''}` : `UI/UX · ${esc(sc.meta.area?.replace(/^[A-Z]_/, '') ?? '-')}`} |
+| 테스트 계정 (랜덤 배정) | ${esc(cr.roles || '-')} |
 | 대상 화면 | ${esc(sc.meta.screen?.replace(/SCR-\d+\s*/g, '') ?? '-')} |
 | 사용자 | ${esc(sc.meta.actor ?? '-')} |
 | 수행 일시 | ${fmt(rc.at)} (소요 ${(cr.durationMs / 1000).toFixed(1)}초) |
@@ -146,7 +147,8 @@ export function writeRoundPages(h: HubRound, st: State): string {
   const pages = new Map<string, string>();
   for (const r of results) pages.set(r.sc.meta.id, writeScenarioResult(dir, rc, r, defects, bpTitle));
   const link = (id: string, label: string) => pages.get(id) ? `[${esc(label)}](${rel(dir, pages.get(id)!)})` : esc(label);
-  const cnt = (k: string, f: (r: HubRound['results'][number]) => boolean) => results.filter((r) => kindOf(r.sc.meta.id) === k && f(r)).length;
+  const kindIs = (id: string, k: string) => (k === 'BIZ' ? isBiz(id) : kindOf(id) === k);
+  const cnt = (k: string, f: (r: HubRound['results'][number]) => boolean) => results.filter((r) => kindIs(r.sc.meta.id, k) && f(r)).length;
   const byKind = (k: string) => results.filter((r) => kindOf(r.sc.meta.id) === k);
   const pass = results.filter((r) => r.cr.status === 'PASS').length, fail = results.filter((r) => r.cr.status === 'FAIL').length, skip = results.filter((r) => r.cr.status === 'SKIP').length;
   const sevCnt = (s: string) => defects.filter((d) => d.sev === s).length;
@@ -167,9 +169,9 @@ ${pie(`${rc.id} 결과 (${results.length}건)`, [['통과', pass], ['결함', fa
 \`\`\`mermaid
 flowchart LR
   A["대상 선정<br/>실행 ${sel.run.length} · 제외 ${sel.excluded.length}"] --> B["UI/UX 테스트<br/>${cnt('UIUX', () => true)}건"]
-  A --> C["업무테스트<br/>${cnt('업무테스트', () => true)}건"]
+  A --> C["업무테스트${cnt('확장테스트', () => true) ? ' · 확장' : ''}<br/>${cnt('BIZ', () => true)}건"]
   B --> D["통과 ${cnt('UIUX', (r) => r.cr.status === 'PASS')} · 결함 ${cnt('UIUX', (r) => r.cr.status === 'FAIL')}"]
-  C --> E["통과 ${cnt('업무테스트', (r) => r.cr.status === 'PASS')} · 결함 ${cnt('업무테스트', (r) => r.cr.status === 'FAIL')}"]
+  C --> E["통과 ${cnt('BIZ', (r) => r.cr.status === 'PASS')} · 결함 ${cnt('BIZ', (r) => r.cr.status === 'FAIL')}"]
   D --> F["결함 ${defects.length}건<br/>상 ${sevCnt('상')} · 중 ${sevCnt('중')} · 하 ${sevCnt('하')}"]
   E --> F
   classDef bad fill:#ffd6d6,stroke:#c00;
@@ -228,7 +230,7 @@ ${ui.filter((r) => (r.sc.meta.area ?? '-') === a).map((r) => `| ${RESULT_ICON[r.
 `);
 
   // 업무테스트 결과
-  const bt = byKind('업무테스트');
+  const bt = results.filter((r) => isBiz(r.sc.meta.id));
   const bpUsed = [...new Set(bt.map((r) => r.sc.meta.process ?? '-'))].sort();
   const flow = ['```mermaid', 'flowchart LR'];
   bpUsed.forEach((bp, i) => {
@@ -262,7 +264,7 @@ function roundFolderFile(folder: string, id: string) { return path.join(roundDir
 
 const AUTO: Record<string, (c: Ctx, arg?: string) => string> = {
   STATUS({ list, st }) {
-    const bt = list.filter((s) => s.meta.id.startsWith('BT-')), ui = list.filter((s) => !s.meta.id.startsWith('BT-'));
+    const bt = list.filter((s) => s.meta.id.startsWith('BT-')), ex = list.filter((s) => s.meta.id.startsWith('EX-')), ui = list.filter((s) => !isBiz(s.meta.id));
     const res = (s: Scenario) => st.cases[s.meta.id]?.lastResult;
     const row = (name: string, l: Scenario[]) => `| ${name} | ${l.length} | ${l.filter((s) => (s.meta.status ?? 'ready') === 'ready' && !hasTbd(s) && s.meta.type !== '수동').length} | ${l.filter((s) => s.meta.status === 'draft').length} | ${l.filter((s) => s.meta.type === '수동').length} | ${l.filter((s) => s.meta.data_change).length} | ${l.filter((s) => res(s) === 'PASS').length} | ${l.filter((s) => res(s) === 'FAIL').length} | ${l.filter((s) => !res(s) || res(s) === 'SKIP').length} |`;
     const openDef = Object.values(st.cases).filter((c) => c.lastResult === 'FAIL').reduce((n, c) => n + (c.history.at(-1)?.defects ?? 0), 0);
@@ -272,7 +274,8 @@ const AUTO: Record<string, (c: Ctx, arg?: string) => string> = {
 |---|---|---|---|---|---|---|---|---|
 ${row('UI/UX 테스트', ui)}
 ${row('업무테스트', bt)}
-${row('**합계**', list)}
+${ex.length ? `${row('확장테스트 (기본 수행 이후)', ex)}
+` : ''}${row('**합계**', list)}
 
 | 회차 수 | 최근 회차 | 누적 발견 결함 | 미해결 결함 | 갱신 |
 |---|---|---|---|---|
@@ -315,7 +318,7 @@ ${pie(`업무테스트 구성 (${bt.length}건)`, [['정상', bt.filter((s) => s
     }).join('\n')}`;
   },
   BT_LIST({ list, st, file }, bp) {
-    const l = list.filter((s) => s.meta.id.startsWith('BT-') && (!bp || s.meta.process === bp));
+    const l = list.filter((s) => isBiz(s.meta.id) && (!bp || s.meta.process === bp));
     if (!l.length) return '업무테스트 시나리오가 없습니다.';
     const bps = processes();
     const res = (id: string) => { const c = st.cases[id]; return c?.lastResult ? `${RESULT_ICON[c.lastResult]} (${c.lastRound})` : '⬜ 미수행'; };
@@ -325,7 +328,7 @@ ${pie(`업무테스트 구성 (${bt.length}건)`, [['정상', bt.filter((s) => s
     return `| 구분 | 테스트 시나리오 | 수행 방식 | 준비 상태 | 최근 결과 |\n|---|---|---|---|---|\n${rows.join('\n')}\n\n<!-- MD-ONLY -->\n| ID | 시나리오 | 프로세스 | 버전 | 관련 UI/UX |\n|---|---|---|---|---|\n${l.map((s) => `| ${s.meta.id} | ${esc(s.meta.title)} | ${s.meta.process} | v${ver(s.meta.version)} | ${(s.meta.related ?? []).join(', ') || '-'} |`).join('\n')}\n<!-- /MD-ONLY -->`;
   },
   UIUX_LIST({ list, st, file }) {
-    const ui = list.filter((s) => !s.meta.id.startsWith('BT-'));
+    const ui = list.filter((s) => !isBiz(s.meta.id));
     const areas = [...new Set(ui.map((s) => s.meta.area ?? '-'))].sort();
     const res = (id: string) => { const c = st.cases[id]; return c?.lastResult ? `${RESULT_ICON[c.lastResult]} (${c.lastRound})` : '⬜ 미수행'; };
     return areas.map((a) => `### ${a.replace(/^[A-Z]_/, '')}\n| 테스트 시나리오 | 수행 방식 | 준비 상태 | 최근 결과 |\n|---|---|---|---|\n${ui.filter((s) => (s.meta.area ?? '-') === a).map((s) => `| [${esc(s.meta.title)}](${rel(path.dirname(file), s.file)}) | ${s.meta.type ?? '자동'}${s.meta.data_change ? ' · ⚠️데이터변경' : ''} | ${s.meta.status === 'draft' || hasTbd(s) ? '요소 미확정' : s.meta.type === '수동' ? '수동 평가' : '실행 가능'} | ${res(s.meta.id)} |`).join('\n')}`).join('\n\n');
@@ -334,7 +337,7 @@ ${pie(`업무테스트 구성 (${bt.length}건)`, [['정상', bt.filter((s) => s
     const bps = processes();
     const res = (id: string) => st.cases[id]?.lastResult;
     return `| 업무프로세스 | 정상 | 예외 | 고의오류 | 실행 가능 | ✅ 검증 | ❌ 결함 | ⬜ 미수행 |\n|---|---|---|---|---|---|---|---|\n${bps.map((b) => {
-      const l = list.filter((s) => s.meta.process === b.bp && s.meta.id.startsWith('BT-'));
+      const l = list.filter((s) => s.meta.process === b.bp && isBiz(s.meta.id));
       const n = (t: string) => l.filter((s) => s.meta.case_type === t).length;
       return `| [${esc(b.title)}](${rel(path.dirname(file), b.file)}) | ${n('정상')} | ${n('예외')} | ${n('고의오류')} | ${l.filter((s) => (s.meta.status ?? 'ready') === 'ready' && !hasTbd(s) && s.meta.type !== '수동').length} | ${l.filter((s) => res(s.meta.id) === 'PASS').length} | ${l.filter((s) => res(s.meta.id) === 'FAIL').length} | ${l.filter((s) => !res(s.meta.id) || res(s.meta.id) === 'SKIP').length} |`;
     }).join('\n')}`;
@@ -346,9 +349,11 @@ ${pie(`업무테스트 구성 (${bt.length}건)`, [['정상', bt.filter((s) => s
     const d = path.dirname(file);
     const rows: string[] = [];
     for (const b of bps) {
-      const bt = list.filter((s) => s.meta.process === b.bp && s.meta.id.startsWith('BT-'));
+      const bt = list.filter((s) => s.meta.process === b.bp && isBiz(s.meta.id));
       const ui = list.filter((s) => b.uiux.includes(s.meta.id));
-      rows.push(`| [${esc(b.title)}](${rel(d, b.file)}) | ${b.screens.map((x) => scr.get(x) ? `[${esc(scr.get(x)!.title.replace(/^SCR-\d+\s*/, ''))}](${rel(d, scr.get(x)!.file)})` : x).join('<br>') || '-'} | ${bt.map((s) => `${res(s.meta.id)} [${esc(s.meta.case_type)}] ${esc(s.meta.title)}`).join('<br>') || '-'} | ${ui.map((s) => `${res(s.meta.id)} ${esc(s.meta.title)}`).join('<br>') || '-'} |`);
+      const n = (c: string) => bt.filter((s) => res(s.meta.id) === c).length;
+      const btCell = bt.length > 12 ? `확장테스트 ${bt.length}건 — ✅ ${n('✅')} · ❌ ${n('❌')} · ⬜ ${n('⬜')} ([업무프로세스 문서](${rel(d, b.file)})에서 목록 확인)` : bt.map((s) => `${res(s.meta.id)} [${esc(s.meta.case_type)}] ${esc(s.meta.title)}`).join('<br>') || '-';
+      rows.push(`| [${esc(b.title)}](${rel(d, b.file)}) | ${b.screens.map((x) => scr.get(x) ? `[${esc(scr.get(x)!.title.replace(/^SCR-\d+\s*/, ''))}](${rel(d, scr.get(x)!.file)})` : x).join('<br>') || '-'} | ${btCell} | ${ui.map((s) => `${res(s.meta.id)} ${esc(s.meta.title)}`).join('<br>') || '-'} |`);
     }
     return `| 업무프로세스 | 대상 화면 | 업무테스트 (최근 결과) | 함께 보는 UI/UX 테스트 |\n|---|---|---|---|\n${rows.join('\n')}\n\n✅ 검증 완료 · ❌ 결함 · ⬜ 미수행`;
   },

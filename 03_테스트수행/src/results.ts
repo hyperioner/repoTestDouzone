@@ -14,6 +14,8 @@ export interface CaseResult {
   stdResults: { id: string; pass: boolean; step: number }[];
   /** 화면 증적 이미지 (screenshot 단계·결함 캡처·종료 화면). 경로는 test-results 아래 → 회차 마감 시 복사해야 한다 */
   shots: { name: string; path: string }[];
+  /** 랜덤 배정된 테스트 계정 역할 (예: "기안자=hailey, 결재자1=jsp") */
+  roles: string;
 }
 
 type Ann = { type: string; description?: string };
@@ -47,6 +49,7 @@ export function parseResults(jsonPath: string): { cases: CaseResult[]; startTime
           infos: all('info'),
           errors: (r.errors ?? []).map((e: any) => String(e.message ?? '').replace(/\u001b\[\d+m/g, '').split('\n')[0]),
           stdResults: all('std').map((d) => { const [id, res, step] = d.split('|'); return { id, pass: res === 'PASS', step: Number(step) }; }),
+          roles: get('roles'),
           shots: (r.attachments ?? []).filter((a: any) => a.contentType === 'image/png' && a.path && fs.existsSync(a.path))
             .map((a: any) => ({ name: String(a.name).replace(/\.png$/i, ''), path: String(a.path) })),
         });

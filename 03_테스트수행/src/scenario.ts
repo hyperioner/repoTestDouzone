@@ -46,16 +46,22 @@ export const ACTIONS: Record<string, { kind: 'action' | 'check' | 'manual'; need
   keyboardTab: { kind: 'check', needs: ['value'] },
   /** 사람이 수행·판정하는 단계 (수동/반자동 시나리오) — 실행기는 건너뛰고 '수동 확인' 으로 기록 */
   manual: { kind: 'manual', needs: ['desc'] },
+  /** 다른 테스트 계정으로 다시 로그인 (value: 계정 ID 또는 ${APPROVER1} 같은 역할 변수) — 다중 사용자 결재 흐름용 */
+  loginAs: { kind: 'action', needs: ['value'] },
 };
 
 /** version 표기 통일: YAML 이 1.0 을 숫자 1 로 읽으므로 "1.0" 으로 맞춘다 */
 export const ver = (v: unknown) => (v === undefined || v === null || v === '' ? '1.0' : typeof v === 'number' && Number.isInteger(v) ? v.toFixed(1) : String(v));
 
 export const STD_RE = /^UX-(L|N|F|P|A|C|H|E)-\d{2}$/;
-/** 시나리오 ID: TS-EA-NNN = UI/UX 테스트, BT-EA-NNN = 업무(프로세스) 테스트 */
-export const ID_RE = /^(TS|BT)-EA-\d{3}$/;
-/** 시나리오 유형: 업무테스트 | UI/UX */
-export const kindOf = (id: string) => (id.startsWith('BT-') ? '업무테스트' : 'UIUX');
+/** 시나리오 ID: TS-EA-NNN = UI/UX 테스트, BT-EA-NNN = 업무(프로세스) 테스트, EX-EA-NNN = 확장 테스트(기본 수행 이후) */
+export const ID_RE = /^(TS|BT|EX)-EA-\d{3}$/;
+export type Kind = 'UIUX' | '업무테스트' | '확장테스트';
+export const KINDS: Kind[] = ['UIUX', '업무테스트', '확장테스트'];
+/** 시나리오 유형: UI/UX | 업무테스트 | 확장테스트 */
+export const kindOf = (id: string): Kind => (id.startsWith('BT-') ? '업무테스트' : id.startsWith('EX-') ? '확장테스트' : 'UIUX');
+/** 업무프로세스(BPnn)에 묶인 시나리오 (업무테스트 + 확장테스트) */
+export const isBiz = (id: string) => /^(BT|EX)-/.test(id);
 const TBD_RE = /^TBD/i;
 
 export function parseScenario(file: string): Scenario {
@@ -77,12 +83,12 @@ export function validateScenario(s: Scenario): string[] {
   const errs: string[] = [];
   const f = path.basename(s.file);
   const m = s.meta ?? ({} as Scenario['meta']);
-  if (!m.id || !ID_RE.test(m.id)) errs.push(`${f}: id 는 TS-EA-NNN(UI/UX) 또는 BT-EA-NNN(업무테스트) 형식이어야 합니다 (현재: ${m.id})`);
+  if (!m.id || !ID_RE.test(m.id)) errs.push(`${f}: id 는 TS-EA-NNN(UI/UX) · BT-EA-NNN(업무테스트) · EX-EA-NNN(확장테스트) 형식이어야 합니다 (현재: ${m.id})`);
   if (!m.title) errs.push(`${f}: title 누락`);
   if (m.priority && !['High', 'Medium', 'Low'].includes(m.priority)) errs.push(`${f}: priority 는 High|Medium|Low`);
   if (m.type && !['자동', '반자동', '수동'].includes(m.type)) errs.push(`${f}: type 은 자동|반자동|수동`);
   if (m.status && !['draft', 'ready'].includes(m.status)) errs.push(`${f}: status 는 draft|ready`);
-  if (m.id?.startsWith('BT-')) {
+  if (m.id && isBiz(m.id)) {
     if (!m.process || !/^BP\d{2}$/.test(m.process)) errs.push(`${f}: 업무테스트는 process(BPNN) 가 필요합니다`);
     if (!m.case_type || !['정상', '예외', '고의오류'].includes(m.case_type)) errs.push(`${f}: 업무테스트는 case_type(정상|예외|고의오류) 이 필요합니다`);
   }
@@ -108,7 +114,7 @@ export function listScenarioFiles(dir: string): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) { if (!e.name.startsWith('_')) out.push(...listScenarioFiles(p)); }
-    else if (/^(TS|BT)-EA-\d{3}.*\.md$/.test(e.name)) out.push(p);
+    else if (/^(TS|BT|EX)-EA-\d{3}.*\.md$/.test(e.name)) out.push(p);
   }
   return out.sort();
 }
@@ -145,6 +151,7 @@ export function describeStep(st: Step, i: number, budgetMs = 3000): StepText {
   switch (st.action) {
     case 'goto': act = /EA_URL/.test(String(st.target)) ? '전자결재 화면에 접속한다' : `${q(st.target)} 주소로 이동한다`; expect = '화면이 열린다 (로그인 화면으로 돌아가지 않음)'; break;
     case 'goBack': act = '브라우저 뒤로가기를 누른다'; expect = '이전 화면으로 돌아간다'; break;
+    case 'loginAs': act = `다른 테스트 계정(${v})으로 다시 로그인한다`; expect = '해당 계정으로 전자결재 화면이 열린다'; break;
     case 'click': act = `${tgt(st)} 을(를) 클릭한다`; expect = '클릭한 기능이 동작한다'; break;
     case 'clickText': act = `${q(st.target)} 메뉴(버튼)를 클릭한다`; expect = '해당 화면으로 이동한다'; break;
     case 'dblclick': act = `${tgt(st)} 을(를) 더블클릭한다`; expect = '상세 화면이 열린다'; break;

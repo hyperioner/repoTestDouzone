@@ -70,8 +70,42 @@ export function readMeta(): { eaUrl?: string; savedAt?: string } {
 /** ${NOW}: 실행 시각(yyyyMMddHHmm). 업무테스트 문서 제목을 회차마다 구분하는 데 쓴다 */
 const RUN_TAG = (() => { const d = new Date(); const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}`; })();
 export function interpolate(v: string): string {
-  return v.replace(/\$\{(\w+)\}/g, (_, k) => (k === 'EA_URL' ? ENV.eaUrl : k === 'NOW' ? RUN_TAG : process.env[k] ?? ''));
+  return v.replace(/\$\{(\w+)\}/g, (_, k) => (k === 'EA_URL' ? ENV.eaUrl : k === 'NOW' ? RUN_TAG : k in ROLES ? ROLES[k] : process.env[k] ?? ''));
 }
+
+// ===================== 테스트 계정 · 역할 랜덤 배정 =====================
+/**
+ * TEST_ACCOUNTS=jwjung,hailey:홍길동,… (ID 또는 ID:표시이름). 모든 계정은 상신·결재·수신·회람 권한이 있으므로
+ * 역할을 고정하지 않고 시나리오마다 랜덤 표본으로 배정한다 (같은 시나리오 안에서는 서로 다른 계정).
+ * 역할 변수: ${DRAFTER} ${APPROVER1..} ${AGREE1..} ${PARALLEL1..} ${REF1..} ${CC1..} ${RECV1..} ${CIRC1..}
+ *            ${<역할>_NAME} = 조직도 검색어(표시이름, 없으면 ID)
+ * 재현: ROLE_SEED 를 지정하면 같은 배정이 나온다 (기본: 회차 시각 + 시나리오 ID). 배정은 회차 결과에 기록된다.
+ */
+export const ROLE_RE = /^(DRAFTER|APPROVER\d|AGREE\d|PARALLEL\d|REF\d|CC\d|RECV\d|CIRC\d|PROXY\d)$/;
+export const ROLE_LABEL: Record<string, string> = { DRAFTER: '기안자', APPROVER: '결재자', AGREE: '합의자', PARALLEL: '병렬 결재자', REF: '참조자', CC: '수신참조자', RECV: '수신자', CIRC: '회람자', PROXY: '대결자' };
+export const roleLabel = (r: string) => { const m = r.match(/^([A-Z]+)(\d*)$/); return m ? `${ROLE_LABEL[m[1]] ?? m[1]}${m[2]}` : r; };
+export function testAccounts(): { id: string; name: string }[] {
+  return (process.env.TEST_ACCOUNTS ?? '').split(',').map((s) => s.trim()).filter(Boolean).map((s) => { const [id, name] = s.split(':').map((x) => x.trim()); return { id, name: name || id }; });
+}
+let ROLES: Record<string, string> = {};
+let ROLE_ASSIGN: { role: string; id: string; name: string }[] = [];
+function seeded(seed: string) { let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
+/** 시나리오가 쓰는 역할 변수를 찾아 계정을 랜덤 배정 (DRAFTER 를 먼저, 이후 등장 순) */
+export function assignRoles(scenarioId: string, text: string): { role: string; id: string; name: string }[] {
+  ROLES = {}; ROLE_ASSIGN = [];
+  const roles = [...new Set([...text.matchAll(/\$\{([A-Z]+\d?)(?:_NAME)?\}/g)].map((m) => m[1]).filter((r) => ROLE_RE.test(r)))];
+  if (!roles.length) return [];
+  roles.sort((a, b) => (a === 'DRAFTER' ? -1 : b === 'DRAFTER' ? 1 : 0));
+  const acc = testAccounts();
+  if (!acc.length) throw new Error('TEST_ACCOUNTS 가 비어 있습니다 (config/.env) — 역할 변수를 쓰는 시나리오를 실행할 수 없습니다');
+  const rnd = seeded(`${process.env.ROLE_SEED ?? RUN_TAG}|${scenarioId}`);
+  const pool = [...acc];
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  roles.forEach((r, i) => { const a = pool[i % pool.length]; ROLES[r] = a.id; ROLES[`${r}_NAME`] = a.name; ROLE_ASSIGN.push({ role: r, id: a.id, name: a.name }); });
+  if (roles.length > pool.length) console.warn(`  ⚠️ ${scenarioId}: 역할 ${roles.length}개 > 테스트 계정 ${pool.length}개 — 일부 계정이 두 역할을 맡습니다`);
+  return ROLE_ASSIGN;
+}
+export const currentRoles = () => ROLE_ASSIGN;
 
 export function ensureDir(p: string) { fs.mkdirSync(p, { recursive: true }); }
 

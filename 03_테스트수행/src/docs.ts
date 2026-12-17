@@ -468,12 +468,12 @@ export function writeCatalog(list: Scenario[], st: State) {
   const root = PATHS.catalogDir;
   ensureDir(root);
   // UI/UX 시나리오는 영역 문자(A~H), 업무테스트(BT-EA)는 업무프로세스(BP01~)로 묶는다
-  const areaOf = (s: Scenario) => (s.meta.id.startsWith('BT-') ? (s.meta.process ?? 'BP') : (s.meta.area ?? path.basename(path.dirname(s.file))).charAt(0));
+  const areaOf = (s: Scenario) => (/^(BT|EX)-/.test(s.meta.id) ? (s.meta.process ?? 'BP') : (s.meta.area ?? path.basename(path.dirname(s.file))).charAt(0));
   const areas = [...new Set(list.map(areaOf))].sort((a, b) => (a.startsWith('BP') === b.startsWith('BP') ? a.localeCompare(b) : a.startsWith('BP') ? 1 : -1));
   for (const s of list) {
     const a = s.meta.area ?? path.basename(path.dirname(s.file));
     const bp = a.match(/^(BP\d{2})_(.+)$/);
-    if (bp) { if (!AREA_NAMES[bp[1]]) AREA_NAMES[bp[1]] = `업무테스트 · ${bp[2].replace(/_/g, ' ')}`; continue; }
+    if (bp) { if (!AREA_NAMES[bp[1]]) AREA_NAMES[bp[1]] = `${s.meta.id.startsWith('EX-') ? '확장테스트 · 기본 수행 이후' : '업무테스트'} · ${bp[2].replace(/_/g, ' ')}`; continue; }
     const m = a.match(/^[A-Z]_(.+)$/); if (m && !AREA_NAMES[a.charAt(0)]) AREA_NAMES[a.charAt(0)] = m[1].replace(/_/g, ' ');
   }
   const stdNames = readStdNames();
@@ -483,7 +483,9 @@ export function writeCatalog(list: Scenario[], st: State) {
   const mind = ['```mermaid', 'mindmap', '  root((전자결재 테스트))'];
   for (const a of areas) {
     mind.push(`    ${a}[${a} ${AREA_NAMES[a] ?? ''}]`);
-    for (const s of list.filter((x) => areaOf(x) === a)) mind.push(`      ${s.meta.id.replace(/-/g, '')}(${s.meta.id.slice(0, 2)}${s.meta.id.slice(-3)} ${s.meta.title.replace(/[()[\]{}]/g, ' ').slice(0, 22)})`);
+    const inArea = list.filter((x) => areaOf(x) === a);
+    if (inArea.some((x) => x.meta.id.startsWith('EX-'))) { mind.push(`      ${a}EX(확장테스트 ${inArea.length}건)`); continue; }
+    for (const s of inArea) mind.push(`      ${s.meta.id.replace(/-/g, '')}(${s.meta.id.slice(0, 2)}${s.meta.id.slice(-3)} ${s.meta.title.replace(/[()[\]{}]/g, ' ').slice(0, 22)})`);
   }
   mind.push('```');
 

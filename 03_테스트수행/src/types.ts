@@ -71,6 +71,10 @@ export interface Scenario {
     process?: string;
     /** 업무테스트: 정상 | 예외 | 고의오류 */
     case_type?: '정상' | '예외' | '고의오류';
+    /** 확장테스트: 대상 결재양식명 (결재작성 > 전체 양식) */
+    form?: string;
+    /** 확장테스트: 결재 흐름 변형 (승인·반려재상신·합의·병렬·참조·수신·회람 …) */
+    flow?: string;
     /** UI/UX 시나리오 중 이 업무테스트와 함께 보는 케이스 */
     related?: string[];
   };

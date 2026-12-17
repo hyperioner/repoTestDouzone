@@ -9,7 +9,7 @@ actor: 결재자
 priority: Medium
 type: 반자동
 status: ready
-version: 1.0
+version: 1.1
 tags: [business, bp08]
 related: [TS-EA-502, TS-EA-503]
 data_change: true
@@ -37,7 +37,7 @@ data_change: true
 | 구분 | 항목 | 값 | 비고 |
 |---|---|---|---|
 | 입력 | 기간 | 오늘 ~ 내일 | - |
-| 입력 | 대결자 | ${PROXY_NAME} | - |
+| 입력 | 대결자 | ${PROXY1_NAME} | - |
 | 출력 | 결과 | 대결자 미결에 도착 | - |
 
 ## 4. 수행 절차 (사용자 관점)
@@ -134,3 +134,4 @@ steps:
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-17 | 신규 | 06_통합관리 업무프로세스(BP08) 기반 업무테스트 신설 (UC화면접근 재탐색) |
+| 1.1 | 2026-12-17 | 테스트 계정 확정 | 고정 대상자 변수(APPROVER_NAME 등) → 랜덤 역할 변수(APPROVER1_NAME 등)로 변경 — 테스트 계정 7개에서 실행 시 랜덤 배정 |

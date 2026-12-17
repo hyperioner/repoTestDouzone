@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PATHS, ensureDir } from './env.js';
-import { scenarioHash, validateScenario, hasTbd, ver } from './scenario.js';
+import { scenarioHash, validateScenario, hasTbd, ver, kindOf, type Kind } from './scenario.js';
 import type { Scenario } from './types.js';
 
 export interface CaseHistory { round: string; at: string; version: string; hash: string; result: 'PASS' | 'FAIL' | 'SKIP'; defects: number; doc: string; perf?: { target: string; ms: number }[] }
@@ -29,8 +29,19 @@ export function nextRoundId(s: State): string {
 export interface Pick { sc: Scenario; reason: string }
 export interface Selection { run: Pick[]; excluded: Pick[]; warnings: string[] }
 
-export function selectCases(list: Scenario[], st: State, opt: { all: boolean; cases: string[]; allowDataChange: boolean; pending?: boolean; retest?: boolean; kind?: 'UIUX' | '업무테스트' }): Selection {
+/** 확장테스트 진입 조건: 기본 결재 프로세스(EXT_GATE_BP, 기본 BP02·BP05) 업무테스트 중 실행 가능한 시나리오가 모두 최근 통과 */
+export function extendedGate(list: Scenario[], st: State): { ok: boolean; total: number; passed: number; bps: string[] } {
+  const bps = (process.env.EXT_GATE_BP ?? 'BP02,BP05').split(',').map((s) => s.trim()).filter(Boolean);
+  const base = list.filter((s) => s.meta.id.startsWith('BT-') && bps.includes(s.meta.process ?? '') && s.meta.type !== '수동' && s.meta.status !== 'draft' && !hasTbd(s));
+  const passed = base.filter((s) => st.cases[s.meta.id]?.lastResult === 'PASS').length;
+  return { ok: base.length > 0 && passed === base.length, total: base.length, passed, bps };
+}
+
+export function selectCases(list: Scenario[], st: State, opt: { all: boolean; cases: string[]; allowDataChange: boolean; pending?: boolean; retest?: boolean; kind?: Kind; extended?: boolean; forceExtended?: boolean }): Selection {
   const run: Pick[] = [], excluded: Pick[] = [], warnings: string[] = [];
+  const gate = extendedGate(list, st);
+  const wantExt = !!(opt.extended || opt.kind === '확장테스트' || opt.cases.some((c) => c.startsWith('EX-')));
+  if (wantExt && !gate.ok) warnings.push(`확장테스트 진입 조건 미충족: 기본 결재 프로세스(${gate.bps.join('·')}) 실행 가능 업무테스트 ${gate.total}건 중 최근 통과 ${gate.passed}건${opt.forceExtended ? ' — --force-extended 로 강제 실행' : ''}`);
   for (const sc of list) {
     const id = sc.meta.id;
     const cs = st.cases[id];
@@ -40,7 +51,11 @@ export function selectCases(list: Scenario[], st: State, opt: { all: boolean; ca
     const errs = validateScenario(sc);
     if (errs.length) { excluded.push({ sc, reason: `형식 오류: ${errs[0]}` }); continue; }
     if (opt.cases.length && !opt.cases.includes(id)) continue;
-    if (opt.kind && (id.startsWith('BT-') ? '업무테스트' : 'UIUX') !== opt.kind) continue;
+    if (opt.kind && kindOf(id) !== opt.kind) continue;
+    if (kindOf(id) === '확장테스트') {
+      if (!wantExt) { excluded.push({ sc, reason: '확장테스트 (기본 테스트 완료 후 --extended 로 실행)' }); continue; }
+      if (!gate.ok && !opt.forceExtended) { excluded.push({ sc, reason: `확장테스트 진입 조건 미충족 (기본 결재 ${gate.passed}/${gate.total} 통과, --force-extended 로 강제)` }); continue; }
+    }
     if (opt.retest && cs?.lastResult !== 'FAIL') continue;   // 재결함테스트: 직전 실패 케이스만
     if (opt.pending && cs?.lastResult && cs.lastResult !== 'SKIP') continue; // 미수행: 한 번도 수행되지 않은 케이스만
     if (sc.meta.type === '수동') { excluded.push({ sc, reason: '수동 평가 대상 (평가자 수행)' }); continue; }

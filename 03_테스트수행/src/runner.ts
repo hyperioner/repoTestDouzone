@@ -8,7 +8,7 @@ import { expect, test, type Page, type Locator, type FrameLocator, type BrowserC
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENV, interpolate, ROOT } from './env.js';
+import { ENV, interpolate, ROOT, assignRoles, roleLabel } from './env.js';
 import { ACTIONS } from './scenario.js';
 import type { Scenario, Step } from './types.js';
 
@@ -59,6 +59,9 @@ export class ScenarioRunner {
   }
 
   async run() {
+    // 역할 변수(${DRAFTER}, ${APPROVER1} …)를 쓰는 시나리오는 테스트 계정을 랜덤 배정하고 결과에 기록
+    const roles = assignRoles(this.sc.meta.id, JSON.stringify(this.sc.steps));
+    if (roles.length) this.info.annotations.push({ type: 'roles', description: roles.map((r) => `${roleLabel(r.role)}=${r.id}`).join(', ') });
     for (const [i, st] of this.sc.steps.entries()) {
       const def = ACTIONS[st.action];
       await test.step(this.label(st, i), async () => {
@@ -105,6 +108,27 @@ export class ScenarioRunner {
         if (/\/login|signin/i.test(this.page.url()) && !/login/i.test(String(st.target))) throw new Error(`세션 만료로 로그인 화면으로 이동: ${this.page.url()} (npm run auth 재실행)`);
         return;
       case 'goBack': this.markTime = Date.now(); await this.page.goBack(); return;
+      case 'loginAs': {
+        // 다른 테스트 계정으로 재로그인 → 전자결재 진입 (테스트 계정 비밀번호: TEST_ACCOUNT_PW, 없으면 LOGIN_PW)
+        if (!ENV.loginUrl || !ENV.sel.id || !ENV.sel.pw || !ENV.sel.submit) throw new Error('loginAs: LOGIN_URL / SEL_LOGIN_ID / SEL_LOGIN_PW / SEL_LOGIN_SUBMIT 설정이 필요합니다');
+        while (this.pages.length > 1) await this.pages.pop()!.close().catch(() => {});
+        await this.context.clearCookies();
+        await this.page.goto(ENV.loginUrl, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+        await this.page.evaluate(() => { try { sessionStorage.clear(); localStorage.clear(); } catch { /* 무시 */ } });
+        await this.page.goto(ENV.loginUrl, { waitUntil: 'networkidle', timeout: 30_000 }).catch(() => {});
+        await this.page.locator(ENV.sel.id).fill(v, { timeout });
+        await this.page.locator(ENV.sel.pw).fill(process.env.TEST_ACCOUNT_PW || ENV.pw, { timeout });
+        await this.page.locator(ENV.sel.submit).click({ timeout });
+        await expect(this.page.locator(ENV.sel.submit)).toBeHidden({ timeout: 30_000 });
+        // 로그인 직후 첫 이동이 다른 업무 화면으로 열리는 경우가 있어 최대 3회 재이동
+        for (let k = 0; k < 3; k++) {
+          await this.page.goto(ENV.eaUrl, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+          await this.page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+          if (this.page.url().startsWith(ENV.eaUrl)) break;
+        }
+        this.markTime = Date.now();
+        return;
+      }
       case 'click': this.markTime = Date.now(); await this.loc(st).click({ timeout }); return;
       case 'clickText': {
         await this.root(st).getByText(interpolate(String(st.target))).filter({ visible: true }).first().waitFor({ timeout });

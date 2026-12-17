@@ -6,6 +6,8 @@
  *   npm run round -- --cases TS-EA-101,TS-EA-202   지정 케이스만
  *   npm run round -- --pending            미수행: 한 번도 수행하지 않은 케이스만
  *   npm run round -- --retest             재결함테스트: 직전 회차에서 실패(결함)한 케이스만
+ *   npm run round -- --extended           확장테스트(EX-EA) 포함 — 기본 결재 프로세스 검증(진입 조건) 후
+ *   npm run round -- --kind 확장테스트 --force-extended   진입 조건 미충족이어도 강제
  *   npm run round -- --kind 업무테스트     유형 한정 (UIUX | 업무테스트)
  *   npm run round -- --data-change        데이터 변경 시나리오 포함 (테스트 계정에서만)
  *   npm run round -- --label "결함 조치 재테스트"   회차 사유 기록
@@ -19,7 +21,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PATHS, ROOT, ensureDir } from './env.js';
-import { listScenarioFiles, parseScenario, syncScenarioDoc } from './scenario.js';
+import { listScenarioFiles, parseScenario, syncScenarioDoc, KINDS, type Kind } from './scenario.js';
 import { parseResults, type CaseResult } from './results.js';
 import { loadState, saveState, nextRoundId, selectCases, type Selection, type State } from './state.js';
 import {
@@ -101,9 +103,9 @@ async function main() {
   const st = loadState();
   const cases = (opt('--cases') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const kindArg = opt('--kind');
-  const kind = kindArg === 'UIUX' || kindArg === '업무테스트' ? kindArg : undefined;
-  if (kindArg && !kind) { console.error('--kind 는 UIUX | 업무테스트'); process.exit(1); }
-  const sel = selectCases(list, st, { all: flag('--all'), cases, allowDataChange: flag('--data-change'), pending: flag('--pending'), retest: flag('--retest'), kind });
+  const kind = (KINDS as string[]).includes(kindArg ?? '') ? (kindArg as Kind) : undefined;
+  if (kindArg && !kind) { console.error('--kind 는 UIUX | 업무테스트 | 확장테스트'); process.exit(1); }
+  const sel = selectCases(list, st, { all: flag('--all'), cases, allowDataChange: flag('--data-change'), pending: flag('--pending'), retest: flag('--retest'), kind, extended: flag('--extended'), forceExtended: flag('--force-extended') });
   sel.warnings.push(...broken.map((b) => `파싱 오류: ${b}`));
 
   console.log(`\n[대상 선정] 실행 ${sel.run.length}건 / 제외 ${sel.excluded.length}건`);

@@ -9,7 +9,7 @@ actor: 기안자
 priority: Medium
 type: 반자동
 status: ready
-version: 1.0
+version: 1.1
 tags: [business, bp08]
 related: [TS-EA-501]
 data_change: true
@@ -31,13 +31,13 @@ data_change: true
 | 함께 보는 UI/UX 테스트 | [개인결재라인설정 조회 및 추가 화면](../../F_결재설정/TS-EA-501_개인결재라인설정조회및추가화면.md) |
 
 ## 2. 사전조건
-- ${APPROVER_NAME}
+- ${APPROVER1_NAME}
 
 ## 3. 테스트 데이터 (입력 / 출력)
 | 구분 | 항목 | 값 | 비고 |
 |---|---|---|---|
 | 입력 | 라인명 | BT 테스트 라인 | - |
-| 입력 | 결재자 | ${APPROVER_NAME} | - |
+| 입력 | 결재자 | ${APPROVER1_NAME} | - |
 | 출력 | 목록 | 라인 추가 | - |
 
 ## 4. 수행 절차 (사용자 관점)
@@ -125,3 +125,4 @@ steps:
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-17 | 신규 | 06_통합관리 업무프로세스(BP08) 기반 업무테스트 신설 (UC화면접근 재탐색) |
+| 1.1 | 2026-12-17 | 테스트 계정 확정 | 고정 대상자 변수(APPROVER_NAME 등) → 랜덤 역할 변수(APPROVER1_NAME 등)로 변경 — 테스트 계정 7개에서 실행 시 랜덤 배정 |
