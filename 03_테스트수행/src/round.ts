@@ -122,6 +122,7 @@ async function main() {
   const id = nextRoundId(st);
   const cmd = `npm run round -- ${argv.join(' ')}`.trim();
   const rc: RoundCtx = { id, folder: `${id}_${stamp(now)}`, at: now.toISOString(), mode: flag('--all') ? '전수' : cases.length ? '지정' : flag('--retest') ? '재결함테스트' : flag('--pending') ? '미수행' : '재수행', label: opt('--label') ?? '', durationMs: 0, pwVersion: '', kind, area: opt('--area'), owner: opt('--owner'), cmd };
+  if (opt('--plan-name')) rc.planName = opt('--plan-name');
   if (flag('--plan')) { const f = writeRoundPlan(rc, sel, true); console.log(`\n[${id}] 수행계획 작성: ${f}`); await syncHub({ list, st }); return; }
   if (!sel.run.length) { console.log('\n실행할 케이스가 없습니다. (모두 성공 유지 상태이면 --all 로 전수 테스트)'); writeCatalog(list, st); return; }
   const planFile = writeRoundPlan(rc, sel);

@@ -290,8 +290,8 @@ ${bt.filter((r) => (r.sc.meta.process ?? '-') === bp).map((r) => `| ${RESULT_ICO
 export const roundScope = (rc: Pick<RoundCtx, 'kind' | 'area' | 'owner' | 'mode'>) =>
   [rc.kind ?? (rc.mode === '전수' ? '전체테스트' : '기본(UI/UX + 업무테스트)'), rc.area ? `영역 ${rc.area}` : '', rc.owner ? `담당자 ${rc.owner}` : ''].filter(Boolean).join(' · ');
 const planGroup = (sc: Scenario) => sc.meta.uc ? `${sc.meta.uc.l1 ?? '-'}${sc.meta.uc.l2 && sc.meta.uc.l2 !== '공통' ? ` › ${sc.meta.uc.l2}` : ''}` : sc.meta.form_group ? `${sc.meta.process ?? ''} › ${sc.meta.form_group}` : (sc.meta.process ?? sc.meta.area?.replace(/^[A-Z]_/, '') ?? '-');
-export function planFileOf(rc: Pick<RoundCtx, 'id' | 'folder'>, planOnly = false) {
-  return planOnly ? path.join(HUB(), '4_테스트수행관리', '회차계획', `${rc.id}_수행계획.md`) : path.join(roundDirOf(rc.folder), `00_${rc.id}_수행계획.md`);
+export function planFileOf(rc: Pick<RoundCtx, 'id' | 'folder' | 'planName'>, planOnly = false) {
+  return planOnly ? path.join(HUB(), '4_테스트수행관리', '회차계획', `${rc.planName ? rc.planName.replace(/[\\/:*?"<>|\s]/g, '') : rc.id}_수행계획.md`) : path.join(roundDirOf(rc.folder), `00_${rc.id}_수행계획.md`);
 }
 /** 회차 실행 전에 수행계획(대상·담당자·영역·제외·보고서 구성)을 만든다. --plan 이면 계획만 */
 export function writeRoundPlan(rc: RoundCtx, sel: Selection, planOnly = false): string {
@@ -308,14 +308,15 @@ export function writeRoundPlan(rc: RoundCtx, sel: Selection, planOnly = false): 
   if (!byKind.size) flow.push('  S --> R["실행 대상 없음"]');
   flow.push('```');
   const reports = ['총괄보고서 (계획 대비 결과 포함)', byKind.has('UIUX') ? 'UI/UX 테스트 결과' : '', (byKind.has('업무테스트') || byKind.has('확장테스트')) ? '업무테스트 결과 (확장테스트 포함)' : '', byKind.has('UC단위테스트') ? 'UC단위테스트 결과 (보고용 시트 형식 + CSV)' : '', '시나리오별 결과 (실제 화면 증적)'].filter(Boolean);
+  const nm = planOnly && rc.planName ? rc.planName : rc.id;   // --plan-name: 회차 번호(R###)는 실행 시 부여 — 계획은 이름으로 관리
   const md = `---
-title: ${rc.id} 수행계획
+title: ${nm} 수행계획
 type: 회차계획
-round: ${rc.id}
+round: ${planOnly && rc.planName ? '미부여' : rc.id}
 related: [${planOnly ? '../4.1_회차목록.md' : `00_${rc.id}_총괄보고서.md`}]
 updated: ${today()}
 ---
-# ${rc.id} 수행계획
+# ${nm} 수행계획
 
 ## 수행 흐름
 ${flow.join('\n')}
@@ -323,7 +324,7 @@ ${flow.join('\n')}
 ## 1. 회차 개요
 | 항목 | 내용 |
 |---|---|
-| 회차 | ${rc.id}${planOnly ? ' (계획 — 아직 수행 전)' : ''} |
+| 회차 | ${planOnly && rc.planName ? `${esc(rc.planName)} (계획 — 회차 번호 R### 는 실행 시 부여)` : `${rc.id}${planOnly ? ' (계획 — 아직 수행 전)' : ''}`} |
 | 구분 | ${esc(roundScope(rc))} |
 | 수행 방식 | ${rc.mode}${rc.label ? ` · ${esc(rc.label)}` : ''} |
 | 담당자 | ${esc(rc.owner ?? '지정 안 함 (사용자가 지정할 때만 기록)')} |

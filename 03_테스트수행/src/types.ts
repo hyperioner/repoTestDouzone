@@ -37,6 +37,8 @@ export interface Step {
   desc?: string;
   timeout?: number;
   optional?: boolean;
+  /** 이 선택자가 이미 보이면 단계를 건너뜀 */
+  skipIf?: string;
   /** 사람이 읽는 입력 데이터 설명 (없으면 value 사용) */
   input?: string;
   /** 사람이 읽는 기대 결과(출력). 없으면 action 으로 자동 서술 */

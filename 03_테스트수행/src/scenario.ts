@@ -36,6 +36,21 @@ export const ACTIONS: Record<string, { kind: 'action' | 'check' | 'manual'; need
   expectUrl: { kind: 'check', needs: ['value'] },
   expectCount: { kind: 'check', needs: ['target', 'value'] },
   expectDialog: { kind: 'check', needs: ['target'] },
+  /** 입력란이 읽기 전용(수정 불가)인지 — 자동 입력 항목(작성부서·작성자·작성일 등) 확인 */
+  expectReadonly: { kind: 'check', needs: ['target'] },
+  // 입력값 설계 기반 검증 (20261217_006 테스트 시나리오 계획 개선 — 01_테스트계획/02_표준테스트항목 '입력값 설계 기준')
+  type: { kind: 'action', needs: ['target', 'value'] },
+  clear: { kind: 'action', needs: ['target'] },
+  expectNoPopup: { kind: 'check', needs: ['target'] },
+  expectValueMatch: { kind: 'check', needs: ['target', 'value'] },
+  expectValueLength: { kind: 'check', needs: ['target', 'value'] },
+  expectTextMatch: { kind: 'check', needs: ['target', 'value'] },
+  expectExactText: { kind: 'check', needs: ['target', 'value'] },
+  expectNotText: { kind: 'check', needs: ['target', 'value'] },
+  expectEnabled: { kind: 'check', needs: ['target'] },
+  expectDisabled: { kind: 'check', needs: ['target'] },
+  expectChecked: { kind: 'check', needs: ['target'] },
+  expectNotChecked: { kind: 'check', needs: ['target'] },
   visual: { kind: 'check', needs: ['name'] },
   a11y: { kind: 'check' },
   perf: { kind: 'check', needs: ['target'] },
@@ -158,6 +173,8 @@ export function describeStep(st: Step, i: number, budgetMs = 3000): StepText {
     case 'clickText': act = `${q(st.target)} 메뉴(버튼)를 클릭한다`; expect = '해당 화면으로 이동한다'; break;
     case 'dblclick': act = `${tgt(st)} 을(를) 더블클릭한다`; expect = '상세 화면이 열린다'; break;
     case 'fill': act = `${tgt(st)} 입력란에 값을 입력한다`; expect = '입력한 값이 입력란에 표시된다'; break;
+    case 'type': act = `${tgt(st)} 입력란을 비우고 키보드로 한 글자씩 입력한다`; expect = '입력 규칙(형식·길이)에 따라 입력란에 반영된다'; break;
+    case 'clear': act = `${tgt(st)} 입력란을 비운다`; expect = '입력란이 빈 값이 된다'; break;
     case 'press': act = `키보드 ${q(v)} 키를 누른다`; expect = '키 동작이 수행된다'; break;
     case 'select': act = `${tgt(st)} 목록에서 ${q(v)} 를 선택한다`; expect = '선택한 값이 표시된다'; break;
     case 'check': act = `${tgt(st)} 을(를) 체크한다`; expect = '체크 상태가 된다'; break;
@@ -176,6 +193,17 @@ export function describeStep(st: Step, i: number, budgetMs = 3000): StepText {
     case 'expectTitle': judge = `화면 제목에 ${q(v)} 가 포함된다`; break;
     case 'expectUrl': judge = `주소(URL)가 ${q(v)} 와 일치한다`; break;
     case 'expectCount': judge = `${tgt(st)} 의 건수가 ${countText(v)} 이다`; break;
+    case 'expectNoPopup': act = `${tgt(st)} 을(를) 누른다`; judge = '결재문서 작성 창(새 창)이 열리지 않는다 (상신 중지)'; break;
+    case 'expectValueMatch': judge = `${tgt(st)} 의 값이 형식 ${q(v)} 에 맞는다`; break;
+    case 'expectValueLength': judge = `${tgt(st)} 의 값 길이가 ${countText(v)} 이다`; break;
+    case 'expectExactText': judge = `${tgt(st)} 의 내용 전체가 ${q(v)} 와 같다`; break;
+    case 'expectTextMatch': judge = `${tgt(st)} 에 형식 ${q(v)} 의 문구가 표시된다`; break;
+    case 'expectNotText': judge = `${tgt(st)} 에 ${q(v)} 가 그대로 노출되지 않는다`; break;
+    case 'expectEnabled': judge = `${tgt(st)} 이(가) 사용 가능(활성) 상태이다`; break;
+    case 'expectDisabled': judge = `${tgt(st)} 이(가) 사용 불가(비활성) 상태이다`; break;
+    case 'expectChecked': judge = `${tgt(st)} 이(가) 선택되어 있다`; break;
+    case 'expectNotChecked': judge = `${tgt(st)} 이(가) 선택되어 있지 않다`; break;
+    case 'expectReadonly': judge = `${tgt(st)} 은(는) 수정할 수 없다 (읽기 전용)`; break;
     case 'expectDialog': act = `${tgt(st)} 을(를) 클릭한다`; judge = `알림창이 표시된다${st.text ? ` (문구: ${q(st.text)})` : ''}`; break;
     case 'visual': judge = '기준 화면과 차이가 1% 이하이다'; break;
     case 'a11y': judge = '접근성 심각 위반(critical·serious) 0건 (WCAG 2.2 AA)'; break;
@@ -191,7 +219,7 @@ export function describeStep(st: Step, i: number, budgetMs = 3000): StepText {
   if (kind === 'check') { act = st.desc ? String(st.desc) : act || CHECK_ACT[st.action] || '화면을 확인한다'; expect = st.expect ? String(st.expect) : judge; }
   else if (kind === 'action') { if (st.desc) act = String(st.desc); if (st.expect) expect = String(st.expect); judge = '동작이 오류 없이 완료된다'; }
   else expect = st.expect ? String(st.expect) : judge;
-  const input = st.input ? String(st.input) : ['fill', 'select', 'upload', 'press'].includes(st.action) ? (v === '' ? '(빈 값)' : v) : '';
+  const input = st.input ? String(st.input) : ['fill', 'type', 'select', 'upload', 'press'].includes(st.action) ? (v === '' ? '(빈 값)' : v) : '';
   return { no: i + 1, kind, act, input, expect, judge: judge || expect, std: st.std ?? '' };
 }
 

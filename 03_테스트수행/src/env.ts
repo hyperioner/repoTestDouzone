@@ -69,8 +69,11 @@ export function readMeta(): { eaUrl?: string; savedAt?: string } {
 /** "${EA_URL}" 같은 환경변수 치환 */
 /** ${NOW}: 실행 시각(yyyyMMddHHmm). 업무테스트 문서 제목을 회차마다 구분하는 데 쓴다 */
 const RUN_TAG = (() => { const d = new Date(); const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}`; })();
+/** ${TODAY}: 실행일(yyyy-MM-dd, 양식 작성일 기본값 비교) · ${LOGIN_NAME}: 기본 로그인 계정의 표시이름(TEST_ACCOUNTS 의 ID:이름, 없으면 ID) */
+const TODAY = RUN_TAG.replace(/^(\d{4})(\d{2})(\d{2}).*$/, '$1-$2-$3');
+const loginName = () => { const id = process.env.LOGIN_ID ?? ''; const hit = (process.env.TEST_ACCOUNTS ?? '').split(',').map((s) => s.trim().split(':')).find(([a]) => a?.trim() === id); return (hit?.[1] ?? id).trim(); };
 export function interpolate(v: string): string {
-  return v.replace(/\$\{(\w+)\}/g, (_, k) => (k === 'EA_URL' ? ENV.eaUrl : k === 'NOW' ? RUN_TAG : k in ROLES ? ROLES[k] : process.env[k] ?? ''));
+  return v.replace(/\$\{(\w+)\}/g, (_, k) => (k === 'EA_URL' ? ENV.eaUrl : k === 'NOW' ? RUN_TAG : k === 'TODAY' ? TODAY : k === 'LOGIN_NAME' ? loginName() : k in ROLES ? ROLES[k] : process.env[k] ?? ''));
 }
 
 // ===================== 테스트 계정 · 역할 랜덤 배정 =====================

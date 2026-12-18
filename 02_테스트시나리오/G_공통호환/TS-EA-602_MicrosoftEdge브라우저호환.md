@@ -7,7 +7,7 @@ actor: 기안자·결재자
 priority: Medium
 type: 자동
 status: ready
-version: 1.0
+version: 1.1
 tags: [compat]
 std_items: [UX-C-01]
 data_change: false
@@ -48,13 +48,11 @@ browser: msedge
 | 5 | ▶ 동작 | 좌측 메뉴 '상신/보관함' 를 눌러 펼친다 | - | '상신/보관함' 하위 메뉴가 펼쳐진다 | - |
 | 6 | ▶ 동작 | 좌측 메뉴 '상신문서' 를 클릭한다 | - | '상신문서' 화면으로 이동한다 | UX-N-01 |
 | 7 | 🔍 확인 | 표시 문구를 확인한다 | - | '.titleDivUnit .title' 에 '상신문서' 문구가 표시된다 | UX-C-01 |
-| 8 | 🔍 확인 | 화면 스크립트 오류를 확인한다 | - | 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 로그 증적 | UX-C-01 |
 <!-- /AUTO:STEPS -->
 
 ## 5. 판정 기준
 **PASS**: 아래를 모두 만족 / **FAIL**: 하나라도 어긋나면 결함보고서 생성
 - 화면이 정상 표시된다
-- 스크립트 오류 없음
 
 ## 6. 흐름도
 <!-- AUTO:FLOW -->
@@ -75,13 +73,11 @@ flowchart TD
   N5 --> N6
   N7{{"7. '.titleDivUnit .title' 에 '상신문서' 문구가 표시된다"}}
   N6 --> N7
-  N8{{"8. 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 "}}
-  N7 --> N8
   E(["종료"])
-  N8 --> E
+  N7 --> E
   classDef fail fill:#ffd6d6,stroke:#c00,color:#900;
   classDef chk fill:#eef6ff,stroke:#4a7;
-  class N4,N7,N8 chk;
+  class N4,N7 chk;
 ```
 <!-- /AUTO:FLOW -->
 
@@ -121,11 +117,10 @@ steps:
     target: '.titleDivUnit .title'
     value: '상신문서'
     std: 'UX-C-01'
-  - action: 'noConsoleErrors'
-    std: 'UX-C-01'
 ```
 
 ## 8. 변경이력
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-16 | 신규 | MiCo Group 전자결재 실제 화면(캡처 18장 + 메뉴 탐색 37개 화면) 기반 작성 |
+| 1.1 | 2026-12-17 | 현행화 | 화면 스크립트 오류(콘솔 오류)·서버 응답 오류(HTTP 4xx/5xx) 확인 단계 제외 — 콘솔 로그·보안상 검증 불가 (20261217_006) |

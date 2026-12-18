@@ -7,9 +7,9 @@ actor: 기안자
 priority: High
 type: 자동
 status: ready
-version: 1.0
+version: 1.1
 tags: [smoke, box]
-std_items: [UX-N-01, UX-P-01, UX-E-01, UX-N-02, UX-A-02, UX-P-04]
+std_items: [UX-N-01, UX-P-01, UX-E-01, UX-N-02, UX-A-02]
 data_change: false
 ---
 # TS-EA-201 상신문서 목록 조회
@@ -52,7 +52,6 @@ data_change: false
 | 9 | 🔍 확인 | 검색 입력창을 확인한다 | - | 검색어 입력창이 표시된다 | UX-E-02 |
 | 10 | 🔍 확인 | 목록 건수를 확인한다 | - | 상신한 문서가 1건 이상 표시된다 | UX-E-01 |
 | 11 | 🔍 확인 | 목록 접근성을 점검한다 | - | 접근성 심각 위반(critical·serious) 0건 (WCAG 2.2 AA) | UX-A-02 |
-| 12 | 🔍 확인 | 화면 스크립트 오류를 확인한다 | - | 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 로그 증적 | UX-P-04 |
 <!-- /AUTO:STEPS -->
 
 ## 5. 판정 기준
@@ -60,7 +59,6 @@ data_change: false
 - 목록이 3초 이내 표시
 - 1건 이상 표시
 - 목록 구조가 접근성 기준에 맞다
-- 스크립트 오류 없음
 
 ## 6. 흐름도
 <!-- AUTO:FLOW -->
@@ -89,13 +87,11 @@ flowchart TD
   N9 --> N10
   N11{{"11. 접근성 심각 위반(critical·serious) 0건 (WCAG 2.2 AA)"}}
   N10 --> N11
-  N12{{"12. 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔"}}
-  N11 --> N12
   E(["종료"])
-  N12 --> E
+  N11 --> E
   classDef fail fill:#ffd6d6,stroke:#c00,color:#900;
   classDef chk fill:#eef6ff,stroke:#4a7;
-  class N6,N7,N8,N9,N10,N11,N12 chk;
+  class N6,N7,N8,N9,N10,N11 chk;
 ```
 <!-- /AUTO:FLOW -->
 
@@ -159,11 +155,10 @@ steps:
     std: 'UX-A-02'
     name: 'submit-list'
     desc: '목록 접근성을 점검한다'
-  - action: 'noConsoleErrors'
-    std: 'UX-P-04'
 ```
 
 ## 8. 변경이력
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-16 | 신규 | MiCo Group 전자결재 실제 화면(캡처 18장 + 메뉴 탐색 37개 화면) 기반 작성 |
+| 1.1 | 2026-12-17 | 현행화 | 화면 스크립트 오류(콘솔 오류)·서버 응답 오류(HTTP 4xx/5xx) 확인 단계 제외 — 콘솔 로그·보안상 검증 불가 (20261217_006) |

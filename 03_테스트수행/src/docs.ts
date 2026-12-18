@@ -88,7 +88,7 @@ function copyEvidence(src: string | undefined, dstDir: string, name: string): st
   return dst;
 }
 
-export interface RoundCtx { id: string; folder: string; at: string; mode: RoundInfo['mode']; label: string; durationMs: number; pwVersion: string; kind?: string; area?: string; owner?: string; cmd?: string }
+export interface RoundCtx { id: string; folder: string; at: string; mode: RoundInfo['mode']; label: string; durationMs: number; pwVersion: string; kind?: string; area?: string; owner?: string; cmd?: string; planName?: string }
 export interface DefectRow { id: string; sev: Sev; d: Defect; sc: Scenario; cr: CaseResult; doc: string }
 
 // ===================== 케이스별: 결함보고서 =====================

@@ -12,9 +12,9 @@ actor: 기안자
 priority: Medium
 type: 반자동
 status: ready
-version: 1.0
+version: 1.2
 tags: [extended, bp11]
-related: [EX-EA-128, UC-EA-062]
+related: [EX-EA-128, UC-EA-064]
 data_change: true
 ---
 # EX-EA-307 [결재상신] 후 결재 작성 창을 상신 없이 닫기
@@ -172,7 +172,7 @@ steps:
     timeout: 30000
     desc: '신청서 입력 화면이 다 그려질 때까지 기다린다'
   - action: 'fill'
-    target: 'tr:has(th:text-is("제목")) input:not([readonly]) >> nth=0'
+    target: 'xpath=//th[normalize-space(.)="제목"]/following-sibling::td[1]//input'
     value: '[EX] 확장테스트 ${NOW} 상신 없이 닫기'
     desc: '신청정보 제목을 입력한다'
     expect: '입력한 제목이 보인다'
@@ -209,3 +209,5 @@ steps:
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-17 | 신규 | 결재 지원 신청서 양식 기준 확장테스트 (20261217_003 — 기존 결재양식 125종 기준 시나리오 폐기, 보고용 시트 항목 반영) |
+| 1.1 | 2026-12-17 | 현행화 | 보고용 시트(20261217_1) No 재배열에 따라 UC 참조 번호 갱신 (20261217_006) |
+| 1.2 | 2026-12-17 | 시나리오 보정 | R004(테스트 3회차) 결과 반영 — 신청서 제목 칸을 위치(XPath)로 찾고(자리표시자가 양식마다 다름), 에디터 프레임을 name 으로 식별 |

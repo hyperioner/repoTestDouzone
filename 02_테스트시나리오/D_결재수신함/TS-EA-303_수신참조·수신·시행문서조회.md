@@ -7,7 +7,7 @@ actor: 결재자
 priority: Medium
 type: 자동
 status: ready
-version: 1.0
+version: 1.1
 tags: [box]
 std_items: [UX-E-01, UX-L-05]
 data_change: false
@@ -58,8 +58,6 @@ data_change: false
 | 15 | 🔍 확인 | 문서 건수 표시를 확인한다 | - | 제목 옆에 'N건' 형식으로 건수가 표시된다 | UX-E-01 |
 | 16 | 🔍 확인 | 검색 입력창을 확인한다 | - | 검색어 입력창이 표시된다 | UX-E-02 |
 | 17 | 🔍 확인 | 화면 요소가 보이는지 확인한다 | - | 'role=button[name="전체시행"]' 이(가) 화면에 보인다 | UX-L-05 |
-| 18 | 🔍 확인 | 화면 스크립트 오류를 확인한다 | - | 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 로그 증적 | UX-P-04 |
-| 19 | 🔍 확인 | 서버 응답 오류를 확인한다 | - | 서버 오류 응답(5xx·화면 문서 4xx)이 없다 — 화면 오류 표시 없는 백그라운드 4xx 는 관찰, 근거: 서버 응답 증적 | UX-N-04 |
 <!-- /AUTO:STEPS -->
 
 ## 5. 판정 기준
@@ -106,15 +104,11 @@ flowchart TD
   N15 --> N16
   N17{{"17. 'role=button[name=#quot;전체시행#quot;]' 이(가) 화면에 보인다"}}
   N16 --> N17
-  N18{{"18. 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔"}}
-  N17 --> N18
-  N19{{"19. 서버 오류 응답(5xx·화면 문서 4xx)이 없다 — 화면 오류 표시 없는 백그라운드 4xx 는 관찰"}}
-  N18 --> N19
   E(["종료"])
-  N19 --> E
+  N17 --> E
   classDef fail fill:#ffd6d6,stroke:#c00,color:#900;
   classDef chk fill:#eef6ff,stroke:#4a7;
-  class N5,N6,N7,N8,N10,N11,N12,N14,N15,N16,N17,N18,N19 chk;
+  class N5,N6,N7,N8,N10,N11,N12,N14,N15,N16,N17 chk;
 ```
 <!-- /AUTO:FLOW -->
 
@@ -209,13 +203,10 @@ steps:
   - action: 'expectVisible'
     target: 'role=button[name="전체시행"]'
     std: 'UX-L-05'
-  - action: 'noConsoleErrors'
-    std: 'UX-P-04'
-  - action: 'noFailedResponses'
-    std: 'UX-N-04'
 ```
 
 ## 8. 변경이력
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-16 | 신규 | MiCo Group 전자결재 실제 화면(캡처 18장 + 메뉴 탐색 37개 화면) 기반 작성 |
+| 1.1 | 2026-12-17 | 현행화 | 화면 스크립트 오류(콘솔 오류)·서버 응답 오류(HTTP 4xx/5xx) 확인 단계 제외 — 콘솔 로그·보안상 검증 불가 (20261217_006) |

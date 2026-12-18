@@ -6,9 +6,9 @@ actor: 결재자
 priority: High
 type: 자동
 status: draft
-version: 1.0
+version: 1.1
 tags: [smoke, ea]
-std_items: [UX-N-01, UX-P-01, UX-E-01, UX-L-01, UX-P-04, UX-N-04]
+std_items: [UX-N-01, UX-P-01, UX-E-01, UX-L-01]
 data_change: false
 ---
 # TS-EA-001 전자결재 홈 진입 및 요약 표시
@@ -23,7 +23,7 @@ data_change: false
 | 수행 방식 | 자동 |
 | 시작 | 메인화면에서 전자결재 메뉴 선택 |
 | 종료 | 홈 화면 확인 완료 (데이터 변경 없음) |
-| 표준항목 | UX-N-01, UX-P-01, UX-E-01, UX-L-01, UX-P-04, UX-N-04 |
+| 표준항목 | UX-N-01, UX-P-01, UX-E-01, UX-L-01 |
 
 ## 2. 사전조건
 - 테스트 계정에 결재대기 문서가 1건 이상 있다
@@ -44,15 +44,12 @@ data_change: false
 | 3 | 🔍 확인 | 결재대기 건수를 확인한다 | - | 결재대기 건수가 숫자로 표시된다 | UX-E-01 |
 | 4 | 🔍 확인 | 최근 문서 영역을 확인한다 | - | 최근 문서 목록이 표시된다 | UX-L-01 |
 | 5 | ▶ 동작 | 화면을 캡처한다 (증적) | - | - | - |
-| 6 | 🔍 확인 | 화면 스크립트 오류를 확인한다 | - | 화면 스크립트 오류(콘솔 오류)가 없다 | UX-P-04 |
-| 7 | 🔍 확인 | 서버 응답 오류를 확인한다 | - | 서버 오류 응답(HTTP 4xx/5xx)이 없다 | UX-N-04 |
 <!-- /AUTO:STEPS -->
 
 ## 5. 판정 기준
 **PASS**: 아래를 모두 만족 / **FAIL**: 하나라도 어긋나면 결함보고서 생성
 - 홈 화면 주요 영역이 3초 이내 표시된다
 - 결재대기 건수가 숫자로 표시된다
-- 스크립트 오류·서버 오류 응답이 없다
 
 ## 6. 흐름도
 <!-- AUTO:FLOW -->
@@ -69,15 +66,11 @@ flowchart TD
   N3 --> N4
   N5["5. 화면을 캡처한다 (증적)"]
   N4 --> N5
-  N6{{"6. 화면 스크립트 오류(콘솔 오류)가 없다"}}
-  N5 --> N6
-  N7{{"7. 서버 오류 응답(HTTP 4xx/5xx)이 없다"}}
-  N6 --> N7
   E(["종료"])
-  N7 --> E
+  N5 --> E
   classDef fail fill:#ffd6d6,stroke:#c00,color:#900;
   classDef chk fill:#eef6ff,stroke:#4a7;
-  class N2,N3,N4,N6,N7 chk;
+  class N2,N3,N4 chk;
 ```
 <!-- /AUTO:FLOW -->
 
@@ -105,13 +98,10 @@ steps:
     expect: '최근 문서 목록이 표시된다'
   - action: 'screenshot'
     name: 'TS-EA-001_홈'
-  - action: 'noConsoleErrors'
-    std: 'UX-P-04'
-  - action: 'noFailedResponses'
-    std: 'UX-N-04'
 ```
 
 ## 8. 변경이력
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-16 | 신규 | 기준안 작성 (외부 표준 + 전자결재 표준 업무 흐름) |
+| 1.1 | 2026-12-17 | 현행화 | 화면 스크립트 오류(콘솔 오류)·서버 응답 오류(HTTP 4xx/5xx) 확인 단계 제외 — 콘솔 로그·보안상 검증 불가 (20261217_006) |

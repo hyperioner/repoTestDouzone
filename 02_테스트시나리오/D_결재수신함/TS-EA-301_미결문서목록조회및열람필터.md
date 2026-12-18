@@ -7,7 +7,7 @@ actor: 결재자
 priority: High
 type: 자동
 status: ready
-version: 1.0
+version: 1.1
 tags: [smoke, box]
 std_items: [UX-E-01, UX-E-02, UX-P-01]
 data_change: false
@@ -52,7 +52,6 @@ data_change: false
 | 10 | ▶ 동작 | '열람문서'를 선택한다 | - | 해당 화면으로 이동한다 | UX-E-02 |
 | 11 | ▶ 동작 | '모든문서' 메뉴(버튼)를 클릭한다 | - | 해당 화면으로 이동한다 | UX-E-02 |
 | 12 | 🔍 확인 | [일괄승인] [연속결재] 버튼을 확인한다 (누르지 않음) | - | 'role=button[name="일괄승인"]' 이(가) 화면에 보인다 | UX-E-01 |
-| 13 | 🔍 확인 | 화면 스크립트 오류를 확인한다 | - | 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 로그 증적 | UX-P-04 |
 <!-- /AUTO:STEPS -->
 
 ## 5. 판정 기준
@@ -89,13 +88,11 @@ flowchart TD
   N10 --> N11
   N12{{"12. 'role=button[name=#quot;일괄승인#quot;]' 이(가) 화면에 보인다"}}
   N11 --> N12
-  N13{{"13. 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔"}}
-  N12 --> N13
   E(["종료"])
-  N13 --> E
+  N12 --> E
   classDef fail fill:#ffd6d6,stroke:#c00,color:#900;
   classDef chk fill:#eef6ff,stroke:#4a7;
-  class N5,N6,N7,N8,N12,N13 chk;
+  class N5,N6,N7,N8,N12 chk;
 ```
 <!-- /AUTO:FLOW -->
 
@@ -159,11 +156,10 @@ steps:
     target: 'role=button[name="일괄승인"]'
     std: 'UX-E-01'
     desc: '[일괄승인] [연속결재] 버튼을 확인한다 (누르지 않음)'
-  - action: 'noConsoleErrors'
-    std: 'UX-P-04'
 ```
 
 ## 8. 변경이력
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-16 | 신규 | MiCo Group 전자결재 실제 화면(캡처 18장 + 메뉴 탐색 37개 화면) 기반 작성 |
+| 1.1 | 2026-12-17 | 현행화 | 화면 스크립트 오류(콘솔 오류)·서버 응답 오류(HTTP 4xx/5xx) 확인 단계 제외 — 콘솔 로그·보안상 검증 불가 (20261217_006) |

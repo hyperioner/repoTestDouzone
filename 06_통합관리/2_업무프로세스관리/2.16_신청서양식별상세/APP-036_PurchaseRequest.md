@@ -18,7 +18,7 @@ updated: 2026-12-17
 | 트리 표시 이름 | Purchase Request |
 | 버튼 | Add Line · Del Line · 초기화 · 결재상신 |
 | 연동 | - |
-| 보고용 시트 | No.70 Purchase Request 양식 전자결재 상신 테스트 (문의처 박경주) |
+| 보고용 시트 | No.72 Purchase Request 양식 전자결재 상신 테스트 (문의처 박경주) |
 | 결재 흐름 (확장테스트) | 2단계 결재 |
 | 확장테스트 | [Purchase Request 신청·결재 — 2단계 결재](../../../02_테스트시나리오/EX_확장테스트/BP11_결재지원신청서기안·결재/EX-EA-136_PurchaseRequest신청·결재_2단계결재.md) |
 

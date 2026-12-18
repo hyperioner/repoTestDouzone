@@ -17,7 +17,8 @@ export interface Defect { std: string; step: number; action: string; desc: strin
 /** 브라우저 자체 알림(앱 오류 문구 아님) — 콘솔 판정에서 관찰로 분류 */
 const BROWSER_NOTICE = /^(\[Violation\]|Permissions policy violation|Failed to load resource)/i;
 /** 추가로 관찰로 돌릴 콘솔 문구 (정규식, 쉼표 구분) */
-const CONSOLE_IGNORE = (process.env.CONSOLE_IGNORE ?? '').split(',').map((x) => x.trim()).filter(Boolean).map((x) => new RegExp(x, 'i'));
+// 결함에서 제외하는 알려진 스크립트 예외 — refreshCount: 사용자 결정 20261217_006 (개발 중 알려진 오류, 관찰로만 기록)
+const CONSOLE_IGNORE = (process.env.CONSOLE_IGNORE ?? 'refreshCount').split(',').map((x) => x.trim()).filter(Boolean).map((x) => new RegExp(x, 'i'));
 /** true 면 백그라운드 4xx 도 결함으로 판정 (기본: 관찰) */
 const RESPONSE_STRICT = /^(1|true|yes)$/i.test(process.env.RESPONSE_STRICT ?? '');
 
@@ -63,6 +64,21 @@ ${rows.length ? `<table style="border-collapse:collapse;width:100%">${rows.map((
     return fr.split('>>>').reduce<Page | FrameLocator>((acc, sel) => acc.frameLocator(sel.trim()), this.page);
   }
 
+  /** frame 대안 'A || B': 대상 요소가 있는 첫 프레임을 골라 그 프레임으로 실행 (같은 양식이라도 결재창 표가 에디터 안/밖에 그려지는 경우 대응) */
+  private async pickFrame(st: Step): Promise<Step> {
+    if (!st.frame || !st.frame.includes('||') || !st.target) return st;
+    const alts = st.frame.split('||').map((x) => x.trim());
+    const end = Date.now() + Number(st.timeout ?? 15000);
+    do {
+      for (const fr of alts) {
+        const cand = { ...st, frame: fr };
+        if ((await this.root(cand).locator(interpolate(String(st.target))).count().catch(() => 0)) > 0) return cand;
+      }
+      await this.page.waitForTimeout(500);
+    } while (Date.now() < end);
+    return { ...st, frame: alts[0] };
+  }
+
   private async loc2(st: Step): Promise<Locator> {
     // clickText: 정확히 일치하는 텍스트 우선, 없으면 부분 일치 (메뉴 옆 건수 배지 대응)
     const t = interpolate(String(st.target));
@@ -91,8 +107,10 @@ ${rows.length ? `<table style="border-collapse:collapse;width:100%">${rows.map((
         // 단계 결과 기록: step|번호|결과|소요ms|메시지 → 결과서의 '단계별 상세'·결함 서술에 사용
         const mark = (res: string, msg = '') => this.info.annotations.push({ type: 'step', description: `${i + 1}|${res}|${Date.now() - t0}|${msg}` });
         if (def?.kind === 'manual') { mark('MANUAL'); return; }
+        // skipIf: 지정 요소가 이미 보이면 이 단계를 건너뜀 (예: 메뉴가 펼쳐져 있으면 펼치기 클릭 생략 — 클릭하면 접히는 메뉴 대응)
+        if (st.skipIf && (await this.root(st).locator(interpolate(String(st.skipIf))).first().isVisible().catch(() => false))) { mark('PASS', `조건 충족으로 건너뜀: ${st.skipIf}`); return; }
         try {
-          await this.exec(st);
+          await this.exec(await this.pickFrame(st));
           mark('PASS');
           if (st.std) this.info.annotations.push({ type: 'std', description: `${st.std}|PASS|${i + 1}` });
         } catch (e) {
@@ -158,6 +176,10 @@ ${rows.length ? `<table style="border-collapse:collapse;width:100%">${rows.map((
       }
       case 'dblclick': this.markTime = Date.now(); await this.loc(st).dblclick({ timeout }); return;
       case 'fill': await this.loc(st).fill(v, { timeout }); return;
+      // 입력 확정은 Tab 이 아닌 blur — Tab 으로 다음 드롭다운에 포커스가 가면 목록이 열려 다음 클릭을 가림(R006), Escape 로도 닫히지 않음(R007)
+      // type: 사용자 키 입력과 같은 경로(keydown/input)로 입력 — 숫자 전용·글자수 제한·마스킹 규칙이 실제로 적용되는지 검증
+      case 'type': { const l = this.loc(st); await l.click({ timeout }); await l.fill('', { timeout }); await l.pressSequentially(v, { timeout: Math.max(timeout, v.length * 120) }); if (!(await l.evaluate((e) => (e as HTMLElement).isContentEditable).catch(() => false))) await l.evaluate((e) => (e as HTMLElement).blur()).catch(() => {}); return; }
+      case 'clear': { const l = this.loc(st); await l.fill('', { timeout }); await l.evaluate((e) => (e as HTMLElement).blur()).catch(() => {}); return; }
       case 'press': st.target ? await this.loc(st).press(v, { timeout }) : await this.page.keyboard.press(v); return;
       case 'select': await this.loc(st).selectOption(v, { timeout }); return;
       case 'check': await this.loc(st).check({ timeout }); return;
@@ -194,6 +216,35 @@ ${rows.length ? `<table style="border-collapse:collapse;width:100%">${rows.map((
         const [op, num] = [m[1] ?? '=', Number(m[2])];
         const ok = { '=': n === num, '>=': n >= num, '<=': n <= num, '>': n > num, '<': n < num }[op];
         if (!ok) throw new Error(`요소 수 ${n} 가 기대값 ${op}${num} 과 다름`);
+        return;
+      }
+      case 'expectReadonly': await expect(this.loc(st)).not.toBeEditable({ timeout }); return;
+      // expectNoPopup: 버튼을 눌러도 새 창(결재문서 작성 창)이 열리지 않아야 한다 — '상신이 중지된다' 판정
+      case 'expectNoPopup': {
+        const wait = Number(st.value ?? 4000);
+        const pp = this.page.context().waitForEvent('page', { timeout: wait }).catch(() => null);
+        await this.loc(st).click({ timeout });
+        const p = await pp;
+        if (p) { await p.close().catch(() => {}); throw new Error('새 창(결재문서 작성 창)이 열림 — 상신이 중지되지 않음'); }
+        return;
+      }
+      case 'expectValueMatch': await expect(this.loc(st)).toHaveValue(new RegExp(v), { timeout }); return;
+      case 'expectExactText': await expect(this.loc(st)).toHaveText(v, { timeout }); return;   // 칸 전체가 값과 같음(공백 정규화) — 잘림·덧붙음 검출
+      case 'expectTextMatch': await expect(this.loc(st)).toContainText(new RegExp(v), { timeout }); return;
+      case 'expectNotText': await expect(this.loc(st)).not.toContainText(v, { timeout }); return;
+      case 'expectEnabled': await expect(this.loc(st)).toBeEnabled({ timeout }); return;
+      case 'expectDisabled': await expect(this.loc(st)).toBeDisabled({ timeout }); return;
+      case 'expectChecked': await expect(this.loc(st)).toBeChecked({ timeout }); return;
+      case 'expectNotChecked': await expect(this.loc(st)).not.toBeChecked({ timeout }); return;
+      case 'expectValueLength': {
+        const m = v.match(/^(>=|<=|>|<)?\s*(\d+)$/);
+        if (!m) throw new Error(`expectValueLength value 형식 오류: ${v}`);
+        const [op, num] = [m[1] ?? '=', Number(m[2])];
+        const loc = this.loc(st); await loc.waitFor({ state: 'attached', timeout });
+        const n = [...(await loc.inputValue({ timeout }))].length;
+        const ok = { '=': n === num, '>=': n >= num, '<=': n <= num, '>': n > num, '<': n < num }[op];
+        if (!ok) throw new Error(`값 길이 ${n} 자가 기대값 ${op}${num} 과 다름`);
+        this.info.annotations.push({ type: 'info', description: `값 길이: ${n}자` });
         return;
       }
       case 'expectDialog': {

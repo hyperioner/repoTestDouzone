@@ -12,7 +12,7 @@ actor: 기안자 → 결재자1 → 결재자2
 priority: High
 type: 반자동
 status: draft
-version: 1.1
+version: 1.2
 tags: [extended, bp10]
 related: [BT-EA-102, BT-EA-302, TS-EA-353]
 data_change: true
@@ -303,7 +303,7 @@ steps:
     timeout: 30000
     desc: '신청서 입력 화면이 다 그려질 때까지 기다린다'
   - action: 'fill'
-    target: 'tr:has(th:text-is("제목")) input:not([readonly]) >> nth=0'
+    target: 'xpath=//th[normalize-space(.)="제목"]/following-sibling::td[1]//input'
     value: '[EX] 확장테스트 ${NOW} 회수 후 재상신'
     desc: '신청정보 제목을 입력한다'
     expect: '입력한 제목이 보인다'
@@ -532,3 +532,4 @@ steps:
 |---|---|---|---|
 | 1.0 | 2026-12-17 | 신규 | 확장테스트 신설 (20261217_002 — 테스트 계정 랜덤 역할) |
 | 1.1 | 2026-12-17 | 업무프로세스 변경 | 결재작성 버튼 대신 결재 지원 › 신청서 양식(보고서) 사전작성 → [결재상신] → 결재 작성 창 자동 기입 흐름으로 변경 (20261217_003) |
+| 1.2 | 2026-12-17 | 시나리오 보정 | R004(테스트 3회차) 결과 반영 — 신청서 제목 칸을 위치(XPath)로 찾고(자리표시자가 양식마다 다름), 에디터 프레임을 name 으로 식별 |

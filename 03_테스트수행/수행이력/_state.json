@@ -37,6 +37,136 @@
       "fail": 1,
       "skip": 0,
       "defects": 1
+    },
+    {
+      "id": "R004",
+      "folder": "R004_20261217_1503",
+      "at": "2026-12-17T06:03:49.979Z",
+      "mode": "지정",
+      "label": "테스트 3회차 — UC단위테스트 담당자 정정원 13건 + UI/UX(결과 별도)",
+      "owner": "정정원",
+      "selected": 17,
+      "pass": 1,
+      "fail": 16,
+      "skip": 0,
+      "defects": 51
+    },
+    {
+      "id": "R005",
+      "folder": "R005_20261217_1536",
+      "at": "2026-12-17T06:36:39.803Z",
+      "mode": "지정",
+      "label": "테스트 3회차 재수행 — R004 셀렉터 보정 후 (UC 정정원 13건 + UI/UX 4건)",
+      "owner": "정정원",
+      "selected": 17,
+      "pass": 10,
+      "fail": 7,
+      "skip": 0,
+      "defects": 7
+    },
+    {
+      "id": "R006",
+      "folder": "R006_20261217_1646",
+      "at": "2026-12-17T07:46:06.251Z",
+      "mode": "지정",
+      "label": "테스트 3회차 재수행 — 입력값 사전 정의 시나리오(UC 13건 + UI/UX 4건, 결과 별도)",
+      "owner": "정정원",
+      "selected": 17,
+      "pass": 1,
+      "fail": 16,
+      "skip": 0,
+      "defects": 19
+    },
+    {
+      "id": "R007",
+      "folder": "R007_20261217_1722",
+      "at": "2026-12-17T08:22:25.795Z",
+      "mode": "지정",
+      "label": "테스트 3회차 재수행 — 입력값 사전 정의·사용자 답변 반영 시나리오(UC 13건 + UI/UX 4건, 결과 별도)",
+      "owner": "정정원",
+      "selected": 17,
+      "pass": 3,
+      "fail": 14,
+      "skip": 0,
+      "defects": 20
+    },
+    {
+      "id": "R008",
+      "folder": "R008_20261217_1753",
+      "at": "2026-12-17T08:53:12.879Z",
+      "mode": "지정",
+      "label": "테스트 3회차 재수행 — 입력값 사전 정의·사용자 답변 반영 시나리오 v1.6 (UC 13건 + UI/UX 4건, 결과 별도)",
+      "owner": "정정원",
+      "selected": 17,
+      "pass": 2,
+      "fail": 3,
+      "skip": 12,
+      "defects": 4
+    },
+    {
+      "id": "R009",
+      "folder": "R009_20261217_1836",
+      "at": "2026-12-17T09:36:40.773Z",
+      "mode": "지정",
+      "label": "테스트3회차 재수행(시나리오 v1.7: 칸 대조·금액 콤마·제목 출력 길이·분류 콤보박스)",
+      "owner": "정정원",
+      "selected": 17,
+      "pass": 4,
+      "fail": 13,
+      "skip": 0,
+      "defects": 23
+    },
+    {
+      "id": "R010",
+      "folder": "R010_20261217_1908",
+      "at": "2026-12-17T10:08:35.952Z",
+      "mode": "지정",
+      "label": "테스트3회차 보정 재수행(086·087 기본값 순서, 176 학습분류)",
+      "owner": "정정원",
+      "selected": 3,
+      "pass": 1,
+      "fail": 2,
+      "skip": 0,
+      "defects": 7
+    },
+    {
+      "id": "R011",
+      "folder": "R011_20261218_0909",
+      "at": "2026-12-18T00:09:06.653Z",
+      "mode": "지정",
+      "label": "UC 테스트(담당 정정원 13건·기안자 jwjung) — v1.8: 마스킹 미적용·분홍색 필수값·교육기간 필수",
+      "owner": "정정원",
+      "selected": 13,
+      "pass": 2,
+      "fail": 11,
+      "skip": 0,
+      "defects": 60
+    },
+    {
+      "id": "R012",
+      "folder": "R012_20261218_0943",
+      "at": "2026-12-18T00:43:45.865Z",
+      "mode": "지정",
+      "label": "UC 보정 재수행(결재창 에디터 로딩 대기·교육기간 입력 전 필수 판정)",
+      "owner": "정정원",
+      "selected": 4,
+      "pass": 0,
+      "fail": 4,
+      "skip": 0,
+      "defects": 11
+    },
+    {
+      "id": "R013",
+      "folder": "R013_20261218_1001",
+      "at": "2026-12-18T01:01:04.097Z",
+      "mode": "지정",
+      "label": "UC 보정 재수행(결재창 표 위치 자동 선택) — 170·171·172 + 177~180 확인",
+      "owner": "정정원",
+      "selected": 7,
+      "pass": 0,
+      "fail": 7,
+      "skip": 0,
+      "defects": 13
     }
   ],
   "cases": {
@@ -710,6 +840,1504 @@
       "lastRound": "R002",
       "version": "1.0",
       "hash": "b869cad3ad35"
+    },
+    "TS-EA-103": {
+      "title": "양식 선택 시 기안 작성 창 열림 및 기본값",
+      "file": "B_결재작성/TS-EA-103_양식선택시기안작성창열림및기본값.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "940f4718e43d",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "771bc6fba589",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R005_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "d0396ef33758",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "6175a638cbe4",
+          "result": "FAIL",
+          "defects": 4,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "24a87b46bbd9",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R008_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.6",
+          "hash": "24a87b46bbd9",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R009",
+      "version": "1.6",
+      "hash": "24a87b46bbd9"
+    },
+    "TS-EA-106": {
+      "title": "필수값(제목) 미입력 상신 시 안내",
+      "file": "B_결재작성/TS-EA-106_필수값_제목미입력상신시안내.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "3caa1c32ddb9",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "ee2ca0afb608",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R005_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "3cf40e47a29f",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "a6e96f5ddc81",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R007_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.5",
+          "hash": "a6e96f5ddc81",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R008_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.5",
+          "hash": "a6e96f5ddc81",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R009_성공분석.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "PASS",
+      "lastRound": "R009",
+      "version": "1.5",
+      "hash": "a6e96f5ddc81",
+      "passedHash": "a6e96f5ddc81"
+    },
+    "TS-EA-109": {
+      "title": "작성 창 미리보기",
+      "file": "B_결재작성/TS-EA-109_작성창미리보기.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "9f6c2b93c00c",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "adb51fb8d6f7",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R005_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "2cdec0902f07",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "f848acff81c2",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "21f9793fc35d",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R008_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.6",
+          "hash": "21f9793fc35d",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R009_성공분석.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "PASS",
+      "lastRound": "R009",
+      "version": "1.6",
+      "hash": "21f9793fc35d",
+      "passedHash": "21f9793fc35d"
+    },
+    "TS-EA-401": {
+      "title": "결재 지원 신청서 양식 선택",
+      "file": "E_기타문서함/TS-EA-401_결재지원신청서양식선택.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.0",
+          "hash": "db0a795e3c5b",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R004_성공분석.md",
+          "perf": [
+            {
+              "target": "text=신청서 양식 선택",
+              "ms": 2638
+            }
+          ]
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.0",
+          "hash": "db0a795e3c5b",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R005_성공분석.md",
+          "perf": [
+            {
+              "target": "text=신청서 양식 선택",
+              "ms": 2857
+            }
+          ]
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.1",
+          "hash": "3a3f5c91d8eb",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": [
+            {
+              "target": "text=신청서 양식 선택",
+              "ms": 4640
+            }
+          ]
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.1",
+          "hash": "3a3f5c91d8eb",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R007_성공분석.md",
+          "perf": [
+            {
+              "target": "text=신청서 양식 선택",
+              "ms": 2617
+            }
+          ]
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.1",
+          "hash": "3a3f5c91d8eb",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R008_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.1",
+          "hash": "3a3f5c91d8eb",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R009_성공분석.md",
+          "perf": [
+            {
+              "target": "text=신청서 양식 선택",
+              "ms": 2636
+            }
+          ]
+        }
+      ],
+      "lastResult": "PASS",
+      "lastRound": "R009",
+      "version": "1.1",
+      "hash": "3a3f5c91d8eb",
+      "passedHash": "3a3f5c91d8eb"
+    },
+    "UC-EA-086": {
+      "title": "법인카드 발급요청서-M 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-086_법인카드발급요청서-M양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "aa54fb31fe36",
+          "result": "FAIL",
+          "defects": 6,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "f2444c4c9a44",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R005_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "bfa6f60cb101",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "72a4365d12ec",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "26b46698165e",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R008_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "703fa4d9bd0c",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R010",
+          "at": "2026-12-17T10:08:35.952Z",
+          "version": "1.7",
+          "hash": "5ec95dcce0f4",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R010_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "5ec95dcce0f4",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R011_성공분석.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "PASS",
+      "lastRound": "R011",
+      "version": "1.8",
+      "hash": "5ec95dcce0f4",
+      "passedHash": "5ec95dcce0f4"
+    },
+    "UC-EA-087": {
+      "title": "법인카드 한도조정 요청서-M 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-087_법인카드한도조정요청서-M양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "bf8d048ef722",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "47ec0c31eba4",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R005_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "72f8aa665a23",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "21f645ac86d9",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "64dade350b12",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "f4a0705e54aa",
+          "result": "FAIL",
+          "defects": 3,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R010",
+          "at": "2026-12-17T10:08:35.952Z",
+          "version": "1.7",
+          "hash": "139872c4b8db",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R010_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "35b2c4f98545",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R011_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R011",
+      "version": "1.8",
+      "hash": "35b2c4f98545"
+    },
+    "UC-EA-170": {
+      "title": "(프로젝트비)정산결의서 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-170__프로젝트비정산결의서양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "edd7a4b32f2e",
+          "result": "FAIL",
+          "defects": 6,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "e2d82825ed78",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R005_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "989df5153874",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "eeae20255d80",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "29223a164f13",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "db76ff244988",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "7afe975261a7",
+          "result": "FAIL",
+          "defects": 15,
+          "doc": "R011_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R012",
+          "at": "2026-12-18T00:43:45.865Z",
+          "version": "1.8",
+          "hash": "92f39096ba33",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R012_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R013",
+          "at": "2026-12-18T01:01:04.097Z",
+          "version": "1.8",
+          "hash": "f841e443356b",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R013_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R013",
+      "version": "1.8",
+      "hash": "f841e443356b"
+    },
+    "UC-EA-171": {
+      "title": "국내외출장신청서-MiCoAI 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-171_국내외출장신청서-MiCoAI양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "a614b568391c",
+          "result": "FAIL",
+          "defects": 6,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "fe4e41da761c",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R005_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "4e8e62909315",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "27d1da215ab9",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "b26d4fb6c10e",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "0543d4205b6d",
+          "result": "FAIL",
+          "defects": 3,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "0543d4205b6d",
+          "result": "FAIL",
+          "defects": 23,
+          "doc": "R011_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R012",
+          "at": "2026-12-18T00:43:45.865Z",
+          "version": "1.8",
+          "hash": "8a2a0e72e68d",
+          "result": "FAIL",
+          "defects": 4,
+          "doc": "R012_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R013",
+          "at": "2026-12-18T01:01:04.097Z",
+          "version": "1.8",
+          "hash": "ec3765f1161e",
+          "result": "FAIL",
+          "defects": 3,
+          "doc": "R013_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R013",
+      "version": "1.8",
+      "hash": "ec3765f1161e",
+      "passedHash": "fe4e41da761c"
+    },
+    "UC-EA-172": {
+      "title": "법인카드불출신청서-MiCoAI 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-172_법인카드불출신청서-MiCoAI양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "2206e0eb1494",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "fb828a9d3522",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R005_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "f7cb4ddccb69",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "8018761e9f23",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "e086eae42d58",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "2f673e211ab0",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "73c49d3ac92c",
+          "result": "FAIL",
+          "defects": 6,
+          "doc": "R011_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R012",
+          "at": "2026-12-18T00:43:45.865Z",
+          "version": "1.8",
+          "hash": "7a793dc6f846",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R012_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R013",
+          "at": "2026-12-18T01:01:04.097Z",
+          "version": "1.8",
+          "hash": "67f86bbde873",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R013_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R013",
+      "version": "1.8",
+      "hash": "67f86bbde873",
+      "passedHash": "fb828a9d3522"
+    },
+    "UC-EA-173": {
+      "title": "경위서-HC 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-173_경위서-HC양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "d2101a496b84",
+          "result": "FAIL",
+          "defects": 6,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "b26721b29040",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R005_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "ea51985fcd96",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "565a17728f37",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R007_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "565a17728f37",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "bb2d1603eaf4",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R009_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "bb2d1603eaf4",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R011_성공분석.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "PASS",
+      "lastRound": "R011",
+      "version": "1.8",
+      "hash": "bb2d1603eaf4",
+      "passedHash": "bb2d1603eaf4"
+    },
+    "UC-EA-174": {
+      "title": "구매요청서-HC 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-174_구매요청서-HC양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "17b9d1128f2e",
+          "result": "FAIL",
+          "defects": 6,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "8386cf6e5568",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R005_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "25d2e444a77d",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R006_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "3dbe9fafdcbd",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "6fc124e30e20",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "ab06a430286c",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "ab06a430286c",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R011_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R011",
+      "version": "1.8",
+      "hash": "ab06a430286c",
+      "passedHash": "25d2e444a77d"
+    },
+    "UC-EA-175": {
+      "title": "출장여비정산서-HC 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-175_출장여비정산서-HC양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "7453c0cd1c7c",
+          "result": "FAIL",
+          "defects": 6,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "48baabf4759d",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R005_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "4cc2ad190b67",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "bc935d187928",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "e92ed62f74ac",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "953ac9f1b9af",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "953ac9f1b9af",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R011_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R011",
+      "version": "1.8",
+      "hash": "953ac9f1b9af",
+      "passedHash": "48baabf4759d"
+    },
+    "UC-EA-176": {
+      "title": "교육결과보고서-AIM 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-176_교육결과보고서-AIM양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "6ea5da6acf34",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "2ee505d4e95d",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R005_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "728cb740d7b0",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "bfbd08b143df",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "ec43da5ff0f3",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "84e0774499ce",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R010",
+          "at": "2026-12-17T10:08:35.952Z",
+          "version": "1.7",
+          "hash": "08e9a81a2f66",
+          "result": "FAIL",
+          "defects": 5,
+          "doc": "R010_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "47337577265c",
+          "result": "FAIL",
+          "defects": 6,
+          "doc": "R011_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R012",
+          "at": "2026-12-18T00:43:45.865Z",
+          "version": "1.8",
+          "hash": "58fe275056cd",
+          "result": "FAIL",
+          "defects": 3,
+          "doc": "R012_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R012",
+      "version": "1.8",
+      "hash": "58fe275056cd"
+    },
+    "UC-EA-177": {
+      "title": "국내외출장신청서-AIM 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-177_국내외출장신청서-AIM양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "f0d9720b47bd",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "9fa40ddf1b0f",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R005_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "b42fa5e0af7a",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "fb4c8689a2bd",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "55c2070d1ba7",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "c2b4612280ed",
+          "result": "FAIL",
+          "defects": 3,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "c2b4612280ed",
+          "result": "FAIL",
+          "defects": 3,
+          "doc": "R011_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R013",
+          "at": "2026-12-18T01:01:04.097Z",
+          "version": "1.8",
+          "hash": "c53d9fd3e784",
+          "result": "FAIL",
+          "defects": 3,
+          "doc": "R013_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R013",
+      "version": "1.8",
+      "hash": "c53d9fd3e784",
+      "passedHash": "9fa40ddf1b0f"
+    },
+    "UC-EA-178": {
+      "title": "국내외출장정산서-AIM 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-178_국내외출장정산서-AIM양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "fca225356644",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "f5e000fd4134",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R005_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "6c3c933333ef",
+          "result": "FAIL",
+          "defects": 3,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "c0b9b961f812",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "05d9dbb639f3",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "ef32300365b1",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "ef32300365b1",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R011_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R013",
+          "at": "2026-12-18T01:01:04.097Z",
+          "version": "1.8",
+          "hash": "33267aabbec3",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R013_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R013",
+      "version": "1.8",
+      "hash": "33267aabbec3",
+      "passedHash": "f5e000fd4134"
+    },
+    "UC-EA-179": {
+      "title": "법인카드불출신청서-AIM 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-179_법인카드불출신청서-AIM양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "2e009df60c7d",
+          "result": "FAIL",
+          "defects": 6,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "14538f4ca1ed",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R005_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "b30608cca29f",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "400a3d9e9aae",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "97943a9e52d0",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "584bdcba6c0d",
+          "result": "FAIL",
+          "defects": 2,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "278044ce748e",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R011_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R013",
+          "at": "2026-12-18T01:01:04.097Z",
+          "version": "1.8",
+          "hash": "0acab61dc2c9",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R013_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R013",
+      "version": "1.8",
+      "hash": "0acab61dc2c9",
+      "passedHash": "14538f4ca1ed"
+    },
+    "UC-EA-180": {
+      "title": "지출품의서-AIM 양식 전자결재 상신 테스트",
+      "file": "UC_단위테스트/10_결재지원/UC-EA-180_지출품의서-AIM양식전자결재상신테스트.md",
+      "history": [
+        {
+          "round": "R004",
+          "at": "2026-12-17T06:03:49.979Z",
+          "version": "1.1",
+          "hash": "f81243734a92",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R004_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R005",
+          "at": "2026-12-17T06:36:39.803Z",
+          "version": "1.2",
+          "hash": "735408d32178",
+          "result": "PASS",
+          "defects": 0,
+          "doc": "R005_성공분석.md",
+          "perf": []
+        },
+        {
+          "round": "R006",
+          "at": "2026-12-17T07:46:06.251Z",
+          "version": "1.4",
+          "hash": "f27d7744c609",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R006_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R007",
+          "at": "2026-12-17T08:22:25.795Z",
+          "version": "1.5",
+          "hash": "c2efc6aecbd1",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R007_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R008",
+          "at": "2026-12-17T08:53:12.879Z",
+          "version": "1.6",
+          "hash": "85746c0bf79a",
+          "result": "SKIP",
+          "defects": 0,
+          "doc": "",
+          "perf": []
+        },
+        {
+          "round": "R009",
+          "at": "2026-12-17T09:36:40.773Z",
+          "version": "1.7",
+          "hash": "71057f687604",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R009_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R011",
+          "at": "2026-12-18T00:09:06.653Z",
+          "version": "1.8",
+          "hash": "71057f687604",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R011_결함보고서.md",
+          "perf": []
+        },
+        {
+          "round": "R013",
+          "at": "2026-12-18T01:01:04.097Z",
+          "version": "1.8",
+          "hash": "0d097a4dbc0d",
+          "result": "FAIL",
+          "defects": 1,
+          "doc": "R013_결함보고서.md",
+          "perf": []
+        }
+      ],
+      "lastResult": "FAIL",
+      "lastRound": "R013",
+      "version": "1.8",
+      "hash": "0d097a4dbc0d",
+      "passedHash": "735408d32178"
     }
   }
 }

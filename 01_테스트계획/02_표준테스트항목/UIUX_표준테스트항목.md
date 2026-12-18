@@ -59,6 +59,16 @@
 | UX-F-04 | 레이블 연결 | 입력 필드에 레이블/접근 가능한 이름 존재 | KWCAG 3.3 (레이블 제공) | 자동 | axe `label` 규칙 |
 | UX-F-05 | 작성 중 이탈 경고 | 작성 중 닫기 시 저장 여부 확인 | R1-3, R1-5 | 자동 | dialog 이벤트 검증 |
 | UX-F-06 | 반복 입력 최소화 | 이전 결재선/자주 쓰는 양식 재사용 | R1-7, KWCAG 3.3 (반복 입력 정보) | 수동 | 휴리스틱 평가 |
+| UX-F-07 | 글자수 제한 (경계값) | 최대 길이까지 입력되고 최대+1자는 입력되지 않음 | ISO/IEC/IEEE 29119-4 5.2.3, OWASP 입력 검증(길이) | 자동 | `type` 최대+1자 → `expectValueLength` |
+| UX-F-08 | 입력 유형 제한 | 숫자·금액 칸에 문자/혼합/소수(정수 칸) 입력 시 허용 문자 외 입력되지 않음, 검색어 특수문자 문자 그대로 처리 | ISO/IEC/IEEE 29119-4 5.2.1 (무효 분할), OWASP 입력 검증(유형·허용목록) | 자동 | `type` 무효값 → `expectValueMatch` |
+| UX-F-09 | 민감정보 마스킹 | 카드번호 등 민감정보 표시 시 마스킹 (앞 6·뒤 4자리 외 가림) | PCI DSS v4.0 3.4.1 | 자동 | 시험 카드번호 입력 → 결재창 `expectNotText` |
+| UX-F-10 | 버튼 상태 | 행 추가/삭제 등 버튼이 상태에 맞게 활성/비활성, 동작 결과(행 수) 일치 | R1-5, Nielsen #5 (오류 예방) | 자동 | `expectEnabled`/`expectDisabled`, `expectCount` |
+| UX-F-11 | 자동계산·표시 형식 | 금액 천 단위 콤마, 날짜 yyyy-MM-dd, 자동계산(합계·VAT·일수) 정확, 자동계산 칸 직접 수정 불가 | R1-5, 시트 명세 | 자동 | `expectValueMatch`/`expectTextMatch` |
+| UX-F-12 | 출력 인코딩 | 특수문자·태그 입력값이 결재창에 문자 그대로 표시 (태그 해석 금지) | OWASP 입력 검증·출력 인코딩 | 자동 | 결재창 `expectText` 원문 |
+| UX-F-13 | 후속 데이터 검증 | 입력값이 결재창 제목·본문에 반영, 예외·중단 시 문서가 생성되지 않음 | ISO/IEC/IEEE 29119-4 (기대 결과 확인), 업무 무결성 | 자동 | 결재창 `expectValue`/`expectText`, 목록 `expectCount = 0` |
+| UX-F-14 | 선택·기본값 | 라디오 단일 선택, 기본 선택값·기본 입력값이 명세와 일치 | R1-5, 시트 명세 | 자동 | `expectChecked`/`expectNotChecked`, `expectValue` |
+
+> UX-F-07~14 는 20261217_006 '테스트 시나리오 계획 개선'에서 신설 — 설계 방법은 [입력값 설계 기준](입력값_설계기준.md).
 
 ### 3.4 UX-P 피드백·성능
 
@@ -145,13 +155,13 @@
 |---|---|---|---|---|
 | UX-L | 6 | 2 | 3 | 1 |
 | UX-N | 5 | 4 | 1 | 0 |
-| UX-F | 6 | 4 | 1 | 1 |
+| UX-F | 14 | 12 | 1 | 1 |
 | UX-P | 4 | 3 | 1 | 0 |
 | UX-A | 19 | 12 | 3 | 4 |
 | UX-C | 3 | 2 | 1 | 0 |
 | UX-H | 10 | 0 | 0 | 10 |
 | UX-E | 8 | 5 | 3 | 0 |
-| **합계** | **61** | **32** | **13** | **16** |
+| **합계** | **69** | **40** | **13** | **16** |
 
 ## 5. 참고자료
 - NN/g, 10 Usability Heuristics / How to Conduct a Heuristic Evaluation — https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/
@@ -160,3 +170,7 @@
 - Playwright, Accessibility testing — https://playwright.dev/docs/accessibility-testing
 - W3C, What's New in WCAG 2.2 — https://w3.org/WAI/standards-guidelines/wcag/new-in-22/
 - KWCAG 2.2 원문: 국립전파연구원(방송통신표준) 공개본 참조
+- ISO/IEC/IEEE 29119-4:2021 Test techniques — https://cdn.standards.iteh.ai/samples/79430/6c93dfe4a05b46a8895e04dfd74ddd24/ISO-IEC-IEEE-29119-4-2021.pdf
+- OWASP Input Validation Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
+- W3C WCAG 2.2 Understanding 3.3.1 / 3.3.3 — https://www.w3.org/WAI/WCAG22/Understanding/error-identification · https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion
+- PCI SSC FAQ 1091 (PAN 마스킹) — https://www.pcisecuritystandards.org/faqs/1091/

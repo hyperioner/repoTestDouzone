@@ -6,9 +6,9 @@ actor: 결재자
 priority: High
 type: 자동
 status: draft
-version: 1.0
+version: 1.1
 tags: [smoke, ea]
-std_items: [UX-N-01, UX-P-01, UX-E-01, UX-A-02, UX-A-15, UX-P-04]
+std_items: [UX-N-01, UX-P-01, UX-E-01, UX-A-02, UX-A-15]
 data_change: false
 ---
 # TS-EA-101 결재대기 문서 목록 조회
@@ -23,7 +23,7 @@ data_change: false
 | 수행 방식 | 자동 |
 | 시작 | 전자결재 홈 |
 | 종료 | 결재대기 목록 확인 (데이터 변경 없음) |
-| 표준항목 | UX-N-01, UX-P-01, UX-E-01, UX-A-02, UX-A-15, UX-P-04 |
+| 표준항목 | UX-N-01, UX-P-01, UX-E-01, UX-A-02, UX-A-15 |
 
 ## 2. 사전조건
 - 결재대기 문서 1건 이상 (테스트 기안자 계정으로 미리 상신)
@@ -44,7 +44,6 @@ data_change: false
 | 4 | 🔍 확인 | 목록 건수를 확인한다 | - | 결재할 문서가 1건 이상 표시된다 | UX-E-01 |
 | 5 | 🔍 확인 | 목록 컬럼을 확인한다 | - | '목록 머리글'(셀렉터 미확정) 에 '제목' 문구가 표시된다 | UX-E-01 |
 | 6 | 🔍 확인 | 목록 표의 접근성(머리글 구성)을 점검한다 | - | 접근성 심각 위반(critical·serious) 0건 (WCAG 2.2 AA) | UX-A-02 |
-| 7 | 🔍 확인 | 화면 스크립트 오류를 확인한다 | - | 화면 스크립트 오류(콘솔 오류)가 없다 | UX-P-04 |
 <!-- /AUTO:STEPS -->
 
 ## 5. 판정 기준
@@ -52,7 +51,6 @@ data_change: false
 - 목록이 3초 이내 표시
 - 1건 이상 표시
 - 표 머리글이 올바르게 구성(접근성)
-- 스크립트 오류 없음
 
 ## 6. 흐름도
 <!-- AUTO:FLOW -->
@@ -71,13 +69,11 @@ flowchart TD
   N4 --> N5
   N6{{"6. 접근성 심각 위반(critical·serious) 0건 (WCAG 2.2 AA)"}}
   N5 --> N6
-  N7{{"7. 화면 스크립트 오류(콘솔 오류)가 없다"}}
-  N6 --> N7
   E(["종료"])
-  N7 --> E
+  N6 --> E
   classDef fail fill:#ffd6d6,stroke:#c00,color:#900;
   classDef chk fill:#eef6ff,stroke:#4a7;
-  class N3,N4,N5,N6,N7 chk;
+  class N3,N4,N5,N6 chk;
 ```
 <!-- /AUTO:FLOW -->
 
@@ -115,11 +111,10 @@ steps:
     std: 'UX-A-02'
     name: 'wait-grid'
     desc: '목록 표의 접근성(머리글 구성)을 점검한다'
-  - action: 'noConsoleErrors'
-    std: 'UX-P-04'
 ```
 
 ## 8. 변경이력
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-16 | 신규 | 기준안 작성 (외부 표준 + 전자결재 표준 업무 흐름) |
+| 1.1 | 2026-12-17 | 현행화 | 화면 스크립트 오류(콘솔 오류)·서버 응답 오류(HTTP 4xx/5xx) 확인 단계 제외 — 콘솔 로그·보안상 검증 불가 (20261217_006) |

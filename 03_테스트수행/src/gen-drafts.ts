@@ -113,8 +113,7 @@ function smokeScenario(inv: ScreenInventory, f?: FrameInventory): string {
     `  - action: perf\n    target: '${ready}'${frameLine}\n    std: UX-P-01\n    desc: 화면이 표시될 때까지 기다린다`,
     `  - action: expectVisible\n    target: '${ready}'${frameLine}\n    std: UX-L-01\n    desc: 화면 본문을 확인한다\n    expect: ${yq(`화면 본문(${f?.grids.length ? '목록' : '내용'})이 표시된다`)}`,
     `  - action: screenshot\n    name: ${inv.id}_${safe(inv.menu)}`,
-    `  - action: noConsoleErrors\n    std: UX-P-04`,
-    `  - action: noFailedResponses\n    std: UX-N-04`,
+    // 화면 스크립트 오류(noConsoleErrors)·서버 응답 오류(noFailedResponses) 단계는 넣지 않는다 — 콘솔 로그·보안상 검증 불가 (20261217_006)
     `  - action: a11y\n    std: UX-A-15\n    name: ${inv.id}`,
     `  - action: noOverflow${frameLine}\n    std: UX-L-03`,
     `  - action: noHScroll\n    std: UX-C-02`,

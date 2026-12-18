@@ -7,9 +7,9 @@ actor: 기안자·결재자
 priority: High
 type: 자동
 status: ready
-version: 1.0
+version: 1.1
 tags: [smoke, home]
-std_items: [UX-N-01, UX-P-01, UX-L-01, UX-E-01, UX-P-04, UX-N-04]
+std_items: [UX-N-01, UX-P-01, UX-L-01, UX-E-01]
 data_change: false
 ---
 # TS-EA-001 결재 HOME 진입 및 위젯 표시
@@ -25,7 +25,7 @@ data_change: false
 | 수행 방식 | 자동 |
 | 시작 | 전자결재 메뉴 진입 |
 | 종료 | 결재 HOME 확인 (데이터 변경 없음) |
-| 표준항목 | UX-N-01, UX-P-01, UX-L-01, UX-E-01, UX-P-04, UX-N-04 |
+| 표준항목 | UX-N-01, UX-P-01, UX-L-01, UX-E-01, UX-N-04 |
 
 ## 2. 사전조건
 - `npm run auth` 로 로그인 세션이 저장되어 있다 (sessionStorage 포함)
@@ -53,15 +53,12 @@ data_change: false
 | 9 | 🔍 확인 | 결재 현황 위젯을 확인한다 | - | 'text=님의 결재 현황' 이(가) 화면에 보인다 | UX-L-01 |
 | 10 | 🔍 확인 | 결재 타임라인 위젯을 확인한다 | - | 'text=결재 타임라인' 이(가) 화면에 보인다 | UX-L-01 |
 | 11 | ▶ 동작 | 화면을 캡처한다 (증적) | - | - | - |
-| 12 | 🔍 확인 | 화면 스크립트 오류를 확인한다 | - | 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 로그 증적 | UX-P-04 |
-| 13 | 🔍 확인 | 서버 응답 오류를 확인한다 | - | 서버 오류 응답(5xx·화면 문서 4xx)이 없다 — 화면 오류 표시 없는 백그라운드 4xx 는 관찰, 근거: 서버 응답 증적 | UX-N-04 |
 <!-- /AUTO:STEPS -->
 
 ## 5. 판정 기준
 **PASS**: 아래를 모두 만족 / **FAIL**: 하나라도 어긋나면 결함보고서 생성
 - 결재 HOME 제목이 3초 이내 표시된다
 - 5개 위젯이 모두 보인다
-- 스크립트 오류·서버 오류 응답이 없다
 
 ## 6. 흐름도
 <!-- AUTO:FLOW -->
@@ -90,15 +87,11 @@ flowchart TD
   N9 --> N10
   N11["11. 화면을 캡처한다 (증적)"]
   N10 --> N11
-  N12{{"12. 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔"}}
-  N11 --> N12
-  N13{{"13. 서버 오류 응답(5xx·화면 문서 4xx)이 없다 — 화면 오류 표시 없는 백그라운드 4xx 는 관찰"}}
-  N12 --> N13
   E(["종료"])
-  N13 --> E
+  N11 --> E
   classDef fail fill:#ffd6d6,stroke:#c00,color:#900;
   classDef chk fill:#eef6ff,stroke:#4a7;
-  class N4,N5,N6,N7,N8,N9,N10,N12,N13 chk;
+  class N4,N5,N6,N7,N8,N9,N10 chk;
 ```
 <!-- /AUTO:FLOW -->
 
@@ -152,13 +145,10 @@ steps:
     desc: '결재 타임라인 위젯을 확인한다'
   - action: 'screenshot'
     name: 'TS-EA-001_결재HOME'
-  - action: 'noConsoleErrors'
-    std: 'UX-P-04'
-  - action: 'noFailedResponses'
-    std: 'UX-N-04'
 ```
 
 ## 8. 변경이력
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-16 | 신규 | MiCo Group 전자결재 실제 화면(캡처 18장 + 메뉴 탐색 37개 화면) 기반 작성 |
+| 1.1 | 2026-12-17 | 현행화 | 화면 스크립트 오류(콘솔 오류)·서버 응답 오류(HTTP 4xx/5xx) 확인 단계 제외 — 콘솔 로그·보안상 검증 불가 (20261217_006) |

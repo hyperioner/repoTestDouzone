@@ -1,0 +1,85 @@
+{
+  "rc": {
+    "id": "R005",
+    "folder": "R005_20261217_1536",
+    "at": "2026-12-17T06:36:39.803Z",
+    "mode": "지정",
+    "label": "테스트 3회차 재수행 — R004 셀렉터 보정 후 (UC 정정원 13건 + UI/UX 4건)",
+    "durationMs": 0,
+    "pwVersion": "",
+    "owner": "정정원",
+    "cmd": "npm run round -- --cases UC-EA-086,UC-EA-087,UC-EA-170,UC-EA-171,UC-EA-172,UC-EA-173,UC-EA-174,UC-EA-175,UC-EA-176,UC-EA-177,UC-EA-178,UC-EA-179,UC-EA-180,TS-EA-401,TS-EA-103,TS-EA-106,TS-EA-109 --owner 정정원 --data-change --label 테스트 3회차 재수행 — R004 셀렉터 보정 후 (UC 정정원 13건 + UI/UX 4건)"
+  },
+  "run": [
+    {
+      "id": "TS-EA-103",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "TS-EA-106",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "TS-EA-109",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "TS-EA-401",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-086",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-087",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-170",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-171",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-172",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-173",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-174",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-175",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-176",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-177",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-178",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-179",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-180",
+      "reason": "지정 실행"
+    }
+  ],
+  "excluded": [],
+  "warnings": []
+}

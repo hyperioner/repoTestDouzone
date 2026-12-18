@@ -1,0 +1,69 @@
+{
+  "rc": {
+    "id": "R011",
+    "folder": "R011_20261218_0909",
+    "at": "2026-12-18T00:09:06.653Z",
+    "mode": "지정",
+    "label": "UC 테스트(담당 정정원 13건·기안자 jwjung) — v1.8: 마스킹 미적용·분홍색 필수값·교육기간 필수",
+    "durationMs": 0,
+    "pwVersion": "",
+    "owner": "정정원",
+    "cmd": "npm run round -- --cases UC-EA-086,UC-EA-087,UC-EA-170,UC-EA-171,UC-EA-172,UC-EA-173,UC-EA-174,UC-EA-175,UC-EA-176,UC-EA-177,UC-EA-178,UC-EA-179,UC-EA-180 --owner 정정원 --data-change --label UC 테스트(담당 정정원 13건·기안자 jwjung) — v1.8: 마스킹 미적용·분홍색 필수값·교육기간 필수"
+  },
+  "run": [
+    {
+      "id": "UC-EA-086",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-087",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-170",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-171",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-172",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-173",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-174",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-175",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-176",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-177",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-178",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-179",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-180",
+      "reason": "지정 실행"
+    }
+  ],
+  "excluded": [],
+  "warnings": []
+}

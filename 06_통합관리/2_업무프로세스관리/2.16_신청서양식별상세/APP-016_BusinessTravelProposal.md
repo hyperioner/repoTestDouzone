@@ -18,7 +18,7 @@ updated: 2026-12-17
 | 트리 표시 이름 | Business Travel Proposal |
 | 버튼 | 결재작성 · Reset · Submit for Approval |
 | 연동 | - |
-| 보고용 시트 | No.50 Business Travel Proposal 양식 전자결재 상신 테스트 (문의처 박경주) |
+| 보고용 시트 | No.52 Business Travel Proposal 양식 전자결재 상신 테스트 (문의처 박경주) |
 | 결재 흐름 (확장테스트) | 수신 |
 | 확장테스트 | [Business Travel Proposal 신청·결재 — 수신](../../../02_테스트시나리오/EX_확장테스트/BP11_결재지원신청서기안·결재/EX-EA-116_BusinessTravelProposal신청·결재_수신.md) |
 

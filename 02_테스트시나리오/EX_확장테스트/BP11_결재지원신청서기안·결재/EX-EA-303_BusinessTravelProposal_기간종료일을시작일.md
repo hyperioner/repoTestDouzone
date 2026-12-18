@@ -12,9 +12,9 @@ actor: 기안자
 priority: Medium
 type: 반자동
 status: ready
-version: 1.0
+version: 1.1
 tags: [extended, bp11]
-related: [EX-EA-116, UC-EA-050]
+related: [EX-EA-116, UC-EA-052]
 data_change: true
 ---
 # EX-EA-303 Business Travel Proposal — 기간 종료일을 시작일보다 앞으로
@@ -167,3 +167,4 @@ steps:
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-17 | 신규 | 결재 지원 신청서 양식 기준 확장테스트 (20261217_003 — 기존 결재양식 125종 기준 시나리오 폐기, 보고용 시트 항목 반영) |
+| 1.1 | 2026-12-17 | 현행화 | 보고용 시트(20261217_1) No 재배열에 따라 UC 참조 번호 갱신 (20261217_006) |

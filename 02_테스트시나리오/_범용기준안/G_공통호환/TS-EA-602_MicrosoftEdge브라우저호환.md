@@ -6,9 +6,9 @@ actor: 결재자
 priority: Medium
 type: 자동
 status: draft
-version: 1.0
+version: 1.1
 tags: [compat]
-std_items: [UX-C-01, UX-N-01, UX-E-01, UX-P-04]
+std_items: [UX-C-01, UX-N-01, UX-E-01]
 data_change: false
 browser: msedge
 ---
@@ -24,7 +24,7 @@ browser: msedge
 | 수행 방식 | 자동 |
 | 시작 | 전자결재 홈 (Edge) |
 | 종료 | 문서 창 닫기 |
-| 표준항목 | UX-C-01, UX-N-01, UX-E-01, UX-P-04 |
+| 표준항목 | UX-C-01, UX-N-01, UX-E-01 |
 
 ## 2. 사전조건
 - PC 에 Microsoft Edge 가 설치되어 있다
@@ -44,13 +44,11 @@ browser: msedge
 | 3 | 🔍 확인 | 목록 건수를 확인한다 | - | Edge 에서도 결재대기 목록이 표시된다 | UX-C-01 |
 | 4 | ▶ 동작 | '목록 첫 행 제목'(셀렉터 미확정) 을(를) 클릭해 새 창을 연다 | - | Edge 에서도 문서 창이 열린다 | UX-C-01 |
 | 5 | ▶ 동작 | 새 창을 닫는다 | - | 원래 화면으로 돌아간다 | - |
-| 6 | 🔍 확인 | 화면 스크립트 오류를 확인한다 | - | 화면 스크립트 오류(콘솔 오류)가 없다 | UX-P-04 |
 <!-- /AUTO:STEPS -->
 
 ## 5. 판정 기준
 **PASS**: 아래를 모두 만족 / **FAIL**: 하나라도 어긋나면 결함보고서 생성
 - Edge 에서 목록 표시·문서 열람 성공
-- 스크립트 오류 없음
 
 ## 6. 흐름도
 <!-- AUTO:FLOW -->
@@ -67,13 +65,11 @@ flowchart TD
   N3 --> N4
   N5["5. 새 창을 닫는다"]
   N4 --> N5
-  N6{{"6. 화면 스크립트 오류(콘솔 오류)가 없다"}}
-  N5 --> N6
   E(["종료"])
-  N6 --> E
+  N5 --> E
   classDef fail fill:#ffd6d6,stroke:#c00,color:#900;
   classDef chk fill:#eef6ff,stroke:#4a7;
-  class N3,N6 chk;
+  class N3 chk;
 ```
 <!-- /AUTO:FLOW -->
 
@@ -101,11 +97,10 @@ steps:
     std: 'UX-C-01'
     expect: 'Edge 에서도 문서 창이 열린다'
   - action: 'closePopup'
-  - action: 'noConsoleErrors'
-    std: 'UX-P-04'
 ```
 
 ## 8. 변경이력
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-16 | 신규 | 기준안 작성 (외부 표준 + 전자결재 표준 업무 흐름) |
+| 1.1 | 2026-12-17 | 현행화 | 화면 스크립트 오류(콘솔 오류)·서버 응답 오류(HTTP 4xx/5xx) 확인 단계 제외 — 콘솔 로그·보안상 검증 불가 (20261217_006) |

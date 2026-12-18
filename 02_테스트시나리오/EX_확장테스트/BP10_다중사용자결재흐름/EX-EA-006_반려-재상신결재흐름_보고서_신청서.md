@@ -12,7 +12,7 @@ actor: 기안자 → 결재자1
 priority: High
 type: 반자동
 status: draft
-version: 1.1
+version: 1.4
 tags: [extended, bp10]
 related: [BT-EA-101, BT-EA-102, TS-EA-353]
 data_change: true
@@ -153,8 +153,6 @@ data_change: true
 | 94 | 🔍 확인 | 목록에 해당 문서가 있는지 확인한다 | - | '상신문서'에 문서가 보인다 | - |
 | 95 | 🔍 확인 | 결재 상태를 확인한다 | - | 결재 상태가 '종결'로 보인다 | - |
 | 96 | ▶ 동작 | 화면을 캡처한다 (증적) | - | - | - |
-| 97 | 🔍 확인 | 화면 스크립트 오류를 확인한다 | - | 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 로그 증적 | - |
-| 98 | 🔍 확인 | 서버 응답 오류를 확인한다 | - | 서버 오류 응답(5xx·화면 문서 4xx)이 없다 — 화면 오류 표시 없는 백그라운드 4xx 는 관찰, 근거: 서버 응답 증적 | - |
 <!-- /AUTO:STEPS -->
 
 ## 5. 판정 기준
@@ -361,15 +359,11 @@ flowchart TD
   N94 --> N95
   N96["96. 화면을 캡처한다 (증적)"]
   N95 --> N96
-  N97{{"97. 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔"}}
-  N96 --> N97
-  N98{{"98. 서버 오류 응답(5xx·화면 문서 4xx)이 없다 — 화면 오류 표시 없는 백그라운드 4xx 는 관찰"}}
-  N97 --> N98
   E(["종료"])
-  N98 --> E
+  N96 --> E
   classDef fail fill:#ffd6d6,stroke:#c00,color:#900;
   classDef chk fill:#eef6ff,stroke:#4a7;
-  class N15,N16,N23,N35,N38,N43,N46,N59,N62,N63,N75,N78,N91,N94,N95,N97,N98 chk;
+  class N15,N16,N23,N35,N38,N43,N46,N59,N62,N63,N75,N78,N91,N94,N95 chk;
 ```
 <!-- /AUTO:FLOW -->
 
@@ -415,7 +409,7 @@ steps:
     timeout: 30000
     desc: '신청서 입력 화면이 다 그려질 때까지 기다린다'
   - action: 'fill'
-    target: 'tr:has(th:text-is("제목")) input:not([readonly]) >> nth=0'
+    target: 'xpath=//th[normalize-space(.)="제목"]/following-sibling::td[1]//input'
     value: '[EX] 확장테스트 ${NOW} 반려→재상신 흐름'
     desc: '신청정보 제목을 입력한다'
     expect: '입력한 제목이 보인다'
@@ -441,7 +435,7 @@ steps:
     expect: '사전작성한 제목이 그대로 들어가 있다 (앞에 양식명이 붙지 않는다)'
   - action: 'expectText'
     target: 'body'
-    frame: 'iframe[name="editorView_UBAP001"] >>> iframe#dzeditor_0'
+    frame: 'iframe#editorView_UBAP001 >>> iframe#dzeditor_0'
     value: '보고서명'
     desc: '웹에디터 본문에 신청서 양식 표가 들어갔는지 확인한다 (항목 ''보고서명'')'
     expect: '에디터 본문에 ''보고서명'' 항목이 있는 양식 표가 보인다'
@@ -773,8 +767,6 @@ steps:
     expect: '결재 상태가 ''종결''로 보인다'
   - action: 'screenshot'
     name: 'EX-EA-006_종결'
-  - action: 'noConsoleErrors'
-  - action: 'noFailedResponses'
 ```
 
 ## 8. 변경이력
@@ -782,3 +774,6 @@ steps:
 |---|---|---|---|
 | 1.0 | 2026-12-17 | 신규 | 확장테스트 신설 (20261217_002 — 테스트 계정 랜덤 역할) |
 | 1.1 | 2026-12-17 | 업무프로세스 변경 | 결재작성 버튼 대신 결재 지원 › 신청서 양식(보고서) 사전작성 → [결재상신] → 결재 작성 창 자동 기입 흐름으로 변경 (20261217_003) |
+| 1.2 | 2026-12-17 | 현행화 | 화면 스크립트 오류(콘솔 오류)·서버 응답 오류(HTTP 4xx/5xx) 확인 단계 제외 — 콘솔 로그·보안상 검증 불가 (20261217_006) |
+| 1.3 | 2026-12-17 | 시나리오 보정 | R004(테스트 3회차) 결과 반영 — 신청서 제목 칸을 위치(XPath)로 찾고(자리표시자가 양식마다 다름), 에디터 프레임을 name 으로 식별 |
+| 1.4 | 2026-12-17 | 시나리오 보정 | R005 결과 반영 — 에디터 프레임은 id 로 식별(editorView_UBAP001·dzeditor_0, 직전 name 보정 정정) · 결재 지원 사전작성 후 본문 편집기 로딩 대기 |

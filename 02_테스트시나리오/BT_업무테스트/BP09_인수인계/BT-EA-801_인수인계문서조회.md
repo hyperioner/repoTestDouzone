@@ -9,7 +9,7 @@ actor: 인수자
 priority: Low
 type: 자동
 status: ready
-version: 1.0
+version: 1.1
 tags: [business, bp09]
 related: [TS-EA-505]
 data_change: false
@@ -49,8 +49,6 @@ data_change: false
 | 6 | 🔍 확인 | 화면 제목을 확인한다 | - | '인수인계문서' 목록이 표시된다 | - |
 | 7 | 🔍 확인 | 표시 문구를 확인한다 | - | '.titleDivUnit .cnt' 에 '건' 문구가 표시된다 | - |
 | 8 | ▶ 동작 | 화면을 캡처한다 (증적) | - | - | - |
-| 9 | 🔍 확인 | 화면 스크립트 오류를 확인한다 | - | 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 로그 증적 | - |
-| 10 | 🔍 확인 | 서버 응답 오류를 확인한다 | - | 서버 오류 응답(5xx·화면 문서 4xx)이 없다 — 화면 오류 표시 없는 백그라운드 4xx 는 관찰, 근거: 서버 응답 증적 | - |
 <!-- /AUTO:STEPS -->
 
 ## 5. 판정 기준
@@ -78,15 +76,11 @@ flowchart TD
   N6 --> N7
   N8["8. 화면을 캡처한다 (증적)"]
   N7 --> N8
-  N9{{"9. 화면 스크립트 오류(앱 콘솔 오류·페이지 오류)가 없다 — 브라우저 알림은 관찰로 기록, 근거: 콘솔 "}}
-  N8 --> N9
-  N10{{"10. 서버 오류 응답(5xx·화면 문서 4xx)이 없다 — 화면 오류 표시 없는 백그라운드 4xx 는 관찰"}}
-  N9 --> N10
   E(["종료"])
-  N10 --> E
+  N8 --> E
   classDef fail fill:#ffd6d6,stroke:#c00,color:#900;
   classDef chk fill:#eef6ff,stroke:#4a7;
-  class N6,N7,N9,N10 chk;
+  class N6,N7 chk;
 ```
 <!-- /AUTO:FLOW -->
 
@@ -125,11 +119,10 @@ steps:
     value: '건'
   - action: 'screenshot'
     name: 'BT-EA-801_인수인계문서'
-  - action: 'noConsoleErrors'
-  - action: 'noFailedResponses'
 ```
 
 ## 8. 변경이력
 | 버전 | 일자 | 사유 | 내용 |
 |---|---|---|---|
 | 1.0 | 2026-12-17 | 신규 | 06_통합관리 업무프로세스(BP09) 기반 업무테스트 신설 (UC화면접근 재탐색) |
+| 1.1 | 2026-12-17 | 현행화 | 화면 스크립트 오류(콘솔 오류)·서버 응답 오류(HTTP 4xx/5xx) 확인 단계 제외 — 콘솔 로그·보안상 검증 불가 (20261217_006) |
