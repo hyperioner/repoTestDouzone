@@ -42,6 +42,7 @@ for (const file of listScenarioFiles(dir)) {
     test.skip(sc.meta.type === '수동', '수동 평가 시나리오 (평가자가 수행)');
     test.skip(sc.meta.status === 'draft', '셀렉터 미확정 (status: draft)');
     test.skip(!!sc.meta.data_change && !allowDataChange, '데이터 변경 시나리오 (ALLOW_DATA_CHANGE=true 일 때만 실행)');
+    test.setTimeout(Math.max(180_000, sc.steps.length * 3_000));   // 단계가 많은 입력값 시나리오(HPS 100~200단계)는 단계 수에 비례해 제한 시간 확대
     if (sc.meta.browser === 'msedge') {
       // UX-C-01: 시나리오 단위로 Edge 브라우저에서 실행 (PC 에 Microsoft Edge 설치 필요)
       const browser = await chromium.launch({ channel: 'msedge', headless: ENV.headless });

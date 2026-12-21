@@ -22,6 +22,7 @@ export const ACTIONS: Record<string, { kind: 'action' | 'check' | 'manual'; need
   check: { kind: 'action', needs: ['target'] },
   hover: { kind: 'action', needs: ['target'] },
   upload: { kind: 'action', needs: ['target', 'value'] },
+  append: { kind: 'action', needs: ['target', 'value'] },
   wait: { kind: 'action', needs: ['value'] },
   waitFor: { kind: 'action', needs: ['target'] },
   setViewport: { kind: 'action', needs: ['value'] },
@@ -180,6 +181,7 @@ export function describeStep(st: Step, i: number, budgetMs = 3000): StepText {
     case 'check': act = `${tgt(st)} 을(를) 체크한다`; expect = '체크 상태가 된다'; break;
     case 'hover': act = `${tgt(st)} 위에 마우스를 올린다`; expect = '툴팁·하위메뉴가 표시된다'; break;
     case 'upload': act = `${tgt(st)} 로 파일을 첨부한다`; expect = '첨부 목록에 파일이 표시된다'; break;
+    case 'append': act = `${tgt(st)} 의 기존 내용 끝에 이어서 입력한다`; expect = '기존 내용은 유지되고 입력한 문구가 끝에 추가된다'; break;
     case 'wait': act = `${v}ms 기다린다`; break;
     case 'waitFor': act = `${tgt(st)} 이(가) 나타날 때까지 기다린다`; expect = '요소가 표시된다'; break;
     case 'setViewport': act = `화면 해상도를 ${v} 로 바꾼다`; expect = '화면이 해당 해상도로 다시 그려진다'; break;
@@ -219,7 +221,7 @@ export function describeStep(st: Step, i: number, budgetMs = 3000): StepText {
   if (kind === 'check') { act = st.desc ? String(st.desc) : act || CHECK_ACT[st.action] || '화면을 확인한다'; expect = st.expect ? String(st.expect) : judge; }
   else if (kind === 'action') { if (st.desc) act = String(st.desc); if (st.expect) expect = String(st.expect); judge = '동작이 오류 없이 완료된다'; }
   else expect = st.expect ? String(st.expect) : judge;
-  const input = st.input ? String(st.input) : ['fill', 'type', 'select', 'upload', 'press'].includes(st.action) ? (v === '' ? '(빈 값)' : v) : '';
+  const input = st.input ? String(st.input) : ['fill', 'type', 'append', 'select', 'upload', 'press'].includes(st.action) ? (v === '' ? '(빈 값)' : v) : '';
   return { no: i + 1, kind, act, input, expect, judge: judge || expect, std: st.std ?? '' };
 }
 

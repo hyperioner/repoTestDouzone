@@ -80,12 +80,12 @@ export function interpolate(v: string): string {
 /**
  * TEST_ACCOUNTS=jwjung,hailey:홍길동,… (ID 또는 ID:표시이름). 모든 계정은 상신·결재·수신·회람 권한이 있으므로
  * 역할을 고정하지 않고 시나리오마다 랜덤 표본으로 배정한다 (같은 시나리오 안에서는 서로 다른 계정).
- * 역할 변수: ${DRAFTER} ${APPROVER1..} ${AGREE1..} ${PARALLEL1..} ${REF1..} ${CC1..} ${RECV1..} ${CIRC1..}
+ * 역할 변수: ${DRAFTER} ${APPROVER1..} ${AGREE1..} ${PARALLEL1..} ${REF1..} ${CC1..} ${RECV1..} ${CIRC1..} ${PERSON1..}(신청서 [선택] 사용자 칸)
  *            ${<역할>_NAME} = 조직도 검색어(표시이름, 없으면 ID)
  * 재현: ROLE_SEED 를 지정하면 같은 배정이 나온다 (기본: 회차 시각 + 시나리오 ID). 배정은 회차 결과에 기록된다.
  */
-export const ROLE_RE = /^(DRAFTER|APPROVER\d|AGREE\d|PARALLEL\d|REF\d|CC\d|RECV\d|CIRC\d|PROXY\d)$/;
-export const ROLE_LABEL: Record<string, string> = { DRAFTER: '기안자', APPROVER: '결재자', AGREE: '합의자', PARALLEL: '병렬 결재자', REF: '참조자', CC: '수신참조자', RECV: '수신자', CIRC: '회람자', PROXY: '대결자' };
+export const ROLE_RE = /^(DRAFTER|APPROVER\d|AGREE\d|PARALLEL\d|REF\d|CC\d|RECV\d|CIRC\d|PROXY\d|PERSON\d)$/;
+export const ROLE_LABEL: Record<string, string> = { DRAFTER: '기안자', APPROVER: '결재자', AGREE: '합의자', PARALLEL: '병렬 결재자', REF: '참조자', CC: '수신참조자', RECV: '수신자', CIRC: '회람자', PROXY: '대결자', PERSON: '선택 대상자(신청서 사용자 칸)' };
 export const roleLabel = (r: string) => { const m = r.match(/^([A-Z]+)(\d*)$/); return m ? `${ROLE_LABEL[m[1]] ?? m[1]}${m[2]}` : r; };
 export function testAccounts(): { id: string; name: string }[] {
   return (process.env.TEST_ACCOUNTS ?? '').split(',').map((s) => s.trim()).filter(Boolean).map((s) => { const [id, name] = s.split(':').map((x) => x.trim()); return { id, name: name || id }; });
@@ -102,7 +102,8 @@ export function assignRoles(scenarioId: string, text: string): { role: string; i
   const acc = testAccounts();
   if (!acc.length) throw new Error('TEST_ACCOUNTS 가 비어 있습니다 (config/.env) — 역할 변수를 쓰는 시나리오를 실행할 수 없습니다');
   const rnd = seeded(`${process.env.ROLE_SEED ?? RUN_TAG}|${scenarioId}`);
-  const pool = [...acc];
+  // 기안자는 로그인 계정(LOGIN_ID) 고정 — DRAFTER 역할을 쓰지 않는 시나리오(UC단위테스트)에서는 결재선 후보에서 제외 (20261218_001)
+  const pool = roles.includes('DRAFTER') ? [...acc] : acc.filter((a) => a.id !== process.env.LOGIN_ID);
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   roles.forEach((r, i) => { const a = pool[i % pool.length]; ROLES[r] = a.id; ROLES[`${r}_NAME`] = a.name; ROLE_ASSIGN.push({ role: r, id: a.id, name: a.name }); });
   if (roles.length > pool.length) console.warn(`  ⚠️ ${scenarioId}: 역할 ${roles.length}개 > 테스트 계정 ${pool.length}개 — 일부 계정이 두 역할을 맡습니다`);

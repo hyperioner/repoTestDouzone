@@ -169,7 +169,7 @@ ${rows.length ? `<table style="border-collapse:collapse;width:100%">${rows.map((
         this.markTime = Date.now();
         return;
       }
-      case 'click': this.markTime = Date.now(); await this.loc(st).click({ timeout }); return;
+      case 'click': { this.markTime = Date.now(); const at = st.at ? String(st.at).split(',').map(Number) : null; await this.loc(st).click({ timeout, ...(at ? { position: { x: at[0], y: at[1] } } : {}) }); return; }   // at: 'x,y' — 캔버스 그리드(결재라인 지정 사용자 목록) 체크칸
       case 'clickText': {
         await this.root(st).getByText(interpolate(String(st.target))).filter({ visible: true }).first().waitFor({ timeout });
         this.markTime = Date.now(); await (await this.loc2(st)).click({ timeout }); return;
@@ -179,12 +179,13 @@ ${rows.length ? `<table style="border-collapse:collapse;width:100%">${rows.map((
       // 입력 확정은 Tab 이 아닌 blur — Tab 으로 다음 드롭다운에 포커스가 가면 목록이 열려 다음 클릭을 가림(R006), Escape 로도 닫히지 않음(R007)
       // type: 사용자 키 입력과 같은 경로(keydown/input)로 입력 — 숫자 전용·글자수 제한·마스킹 규칙이 실제로 적용되는지 검증
       case 'type': { const l = this.loc(st); await l.click({ timeout }); await l.fill('', { timeout }); await l.pressSequentially(v, { timeout: Math.max(timeout, v.length * 120) }); if (!(await l.evaluate((e) => (e as HTMLElement).isContentEditable).catch(() => false))) await l.evaluate((e) => (e as HTMLElement).blur()).catch(() => {}); return; }
+      case 'append': { const l = this.loc(st); await l.click({ timeout }); await this.page.keyboard.press('Control+End'); await this.page.keyboard.type(v, { delay: 10 }); return; }   // 기존 내용(에디터 기본 양식) 뒤에 이어서 입력 — 지우지 않음
       case 'clear': { const l = this.loc(st); await l.fill('', { timeout }); await l.evaluate((e) => (e as HTMLElement).blur()).catch(() => {}); return; }
       case 'press': st.target ? await this.loc(st).press(v, { timeout }) : await this.page.keyboard.press(v); return;
       case 'select': await this.loc(st).selectOption(v, { timeout }); return;
       case 'check': await this.loc(st).check({ timeout }); return;
       case 'hover': await this.loc(st).hover({ timeout }); return;
-      case 'upload': await this.loc(st).setInputFiles(path.resolve(ROOT, v)); return;
+      case 'upload': await this.loc(st).setInputFiles(v.split('|').map((x) => path.resolve(ROOT, x.trim()))); return;   // 여러 파일은 '|' 로 구분
       case 'wait': await this.page.waitForTimeout(Number(v)); return;
       case 'waitFor': await this.loc(st).waitFor({ state: 'visible', timeout }); return;
       case 'setViewport': {

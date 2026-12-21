@@ -1,0 +1,197 @@
+{
+  "rc": {
+    "id": "R014",
+    "folder": "R014_20261218_1700",
+    "at": "2026-12-18T08:00:16.882Z",
+    "mode": "지정",
+    "label": "테스트 4회차 — 정정원 FAIL 11건 재테스트 + 신규 배정 HPS 34건",
+    "durationMs": 0,
+    "pwVersion": "",
+    "owner": "정정원",
+    "cmd": "npm run round -- --cases UC-EA-086,UC-EA-087,UC-EA-170,UC-EA-171,UC-EA-172,UC-EA-174,UC-EA-175,UC-EA-176,UC-EA-177,UC-EA-179,UC-EA-180,UC-EA-117,UC-EA-122,UC-EA-123,UC-EA-124,UC-EA-125,UC-EA-126,UC-EA-127,UC-EA-128,UC-EA-129,UC-EA-130,UC-EA-131,UC-EA-132,UC-EA-133,UC-EA-134,UC-EA-135,UC-EA-136,UC-EA-137,UC-EA-138,UC-EA-139,UC-EA-140,UC-EA-141,UC-EA-145,UC-EA-146,UC-EA-147,UC-EA-148,UC-EA-149,UC-EA-150,UC-EA-151,UC-EA-152,UC-EA-153,UC-EA-155,UC-EA-156,UC-EA-157,UC-EA-158 --owner 정정원 --data-change --label 테스트 4회차 — 정정원 FAIL 11건 재테스트 + 신규 배정 HPS 34건"
+  },
+  "run": [
+    {
+      "id": "UC-EA-086",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-087",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-117",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-122",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-123",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-124",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-125",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-126",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-127",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-128",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-129",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-130",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-131",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-132",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-133",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-134",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-135",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-136",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-137",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-138",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-139",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-140",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-141",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-145",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-146",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-147",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-148",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-149",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-150",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-151",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-152",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-153",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-155",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-156",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-157",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-158",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-170",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-171",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-172",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-174",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-175",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-176",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-177",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-179",
+      "reason": "지정 실행"
+    },
+    {
+      "id": "UC-EA-180",
+      "reason": "지정 실행"
+    }
+  ],
+  "excluded": [],
+  "warnings": []
+}
